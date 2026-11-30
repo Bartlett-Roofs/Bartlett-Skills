@@ -21,13 +21,13 @@ The shared skills for Bartlett Roofing's media work. One copy for everyone: Matt
 ## What is here
 | Folder | What it is |
 |---|---|
-| `training-video/` | Matt's training-video skill: process, rules and rule log (`SKILL.md`), tools, graphics templates, assets, course plans |
-| `training-video/plan-editor/` | The **Bartlett Plan Editor**: the editor the training process uses for small hand fixes (SKILL.md step 18a). Never hand-edit its two files |
+| `training-video/` | **The kit.** Matt's training-video kit with its own folder names: `01 Finished Videos`, `02 Projects` (course plans), `03 Skill` (`SKILL.md`: process, rules, rule log), `04 Tools`, `05 Graphics Templates`, `06 Assets`, plus `Start Here.bat`, `READ ME FIRST.md`, `HOW TO USE.md`, `SETUP.md`. Do not rename these folders: the skill finds the kit by them |
+| `training-video/03 Skill/plan-editor/` | The **Bartlett Plan Editor**: the editor the training process uses for small hand fixes (SKILL.md step 18a). Never hand-edit its two files |
 | `training-editor/` | The dashboard's general video editor packaged for an artifact. Not part of the training process; use it only when someone asks for it by name |
 | `.claude/skills/` | Short pointers so Claude Code loads the skills above by name |
 
 ## Manual fixes to a training video
-Use the **Bartlett Plan Editor**, exactly as `training-video/SKILL.md` step 18a describes: Claude loads each version into it, the person makes small fixes and presses Export, then says "exported" and Claude renders the next version. Do not send people to `training-editor/` for training videos.
+Use the **Bartlett Plan Editor**, exactly as `training-video/03 Skill/SKILL.md` step 18a describes: Claude loads each version into it, the person makes small fixes and presses Export, then says "exported" and Claude renders the next version. Do not send people to `training-editor/` for training videos.
 
 ## Running the training tools
-The tools were written on a Windows PC with an NVIDIA card. On another machine: use the standard encoder (`libx264`) in place of `h264_nvenc`, and map the Windows file locations to where the footage is on this machine. Do this in a working copy or through settings; do not change what the tools do. Speech-to-text needs its model downloaded; if that is blocked, use the existing transcripts.
+Matt's skill runs on the editor's own Windows PC, with the kit folder (`training-video/`) open in the Claude desktop app's Code tab or Claude Code. It does not run in a cloud session or in a claude.ai chat (SKILL.md rule 39). Every session starts with the kit's setup check (SKILL.md step 00), which asks before installing anything. No NVIDIA card is needed: the tools switch to the CPU on their own.

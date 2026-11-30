@@ -16,13 +16,13 @@ So your Claude edits the same way Matt's does. Without it, your Claude knows not
 It is one shared copy. When a rule is added here, you get it the next time you pull.
 
 ## How to get it into your Claude Code
-Paste the setup prompt you were sent into Claude Code. It downloads this repository, reads it, creates the skills on your machine, and checks what your computer still needs.
+This runs on **your own Windows PC**, in the Claude desktop app's Code tab or Claude Code. It does not work in a cloud session or a claude.ai chat, because the videos are built from files on your PC.
+
+Paste the setup prompt you were sent into Claude Code on your PC. It downloads this repository, reads it, creates the skill on your machine, and checks what your computer still needs. It asks before installing anything.
 
 Source: https://github.com/Bartlett-Roofs/Bartlett-Skills
 
-If you would rather do it by hand: `git clone https://github.com/Bartlett-Roofs/Bartlett-Skills.git`, then open Claude Code in that folder.
-
-On a Windows PC for the first time, run `training-video/Start Here.bat` and read `training-video/READ ME FIRST.md`.
+If you would rather do it by hand: `git clone https://github.com/Bartlett-Roofs/Bartlett-Skills.git`, then open Claude Code in its `training-video` folder. That folder is the kit. Double-click `Start Here.bat` in it the first time, and read `READ ME FIRST.md`.
 
 ## How to use the skills
 Just say what you want in plain words. Claude picks the skill up by itself:
