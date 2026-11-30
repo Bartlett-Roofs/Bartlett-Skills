@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Poppins;font-weight:700;src:url(../fonts/poppins-latin-700-normal.woff2)}
+html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hidden}
+#wrap{position:absolute;left:110px;bottom:196px}
+#kick{display:inline-block;background:#1BBC9B;color:#fff;font-family:Poppins;font-weight:700;font-size:26px;letter-spacing:3px;
+  text-transform:uppercase;padding:6px 18px 5px;white-space:nowrap}
+#title{font-family:Poppins;font-weight:700;font-size:74px;letter-spacing:2px;color:#fff;text-transform:uppercase;white-space:nowrap;
+  line-height:1;padding:12px 6px 16px 2px;text-shadow:0 3px 16px rgba(0,0,0,.65)}
+#bar{height:7px;background:#1BBC9B;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#shade{position:absolute;left:0;right:0;bottom:0;height:420px;background:linear-gradient(to top,rgba(0,0,0,.42),transparent)}
+</style>
+<script src="../lib/anim.js"></script>
+</head><body>
+<!-- Training-video section banner: one lower third that carries both the category/step (small) and the
+     section name (big), replacing the per-section full-screen cards.
+     DATA: { kicker: "Underlayment · Step 1", title: "Layering", durationFrames?: 360 }  30 fps, ProRes 4444 alpha.
+     0-8 shade fades in · 2-12 kicker tab wipes right · 6-18 title rises · 12-24 underline draws · last 16 frames reverse. -->
+<div id="shade"></div>
+<div id="wrap"><div id="kick"></div><div id="title"></div><div id="bar"></div></div>
+<script>
+let W;
+window.TOTAL_FRAMES = 360;
+window.setup = async (d) => {
+  if (d.durationFrames) window.TOTAL_FRAMES = d.durationFrames;
+  document.getElementById('kick').textContent = d.kicker || '';
+  document.getElementById('title').textContent = d.title;
+  await document.fonts.ready;
+  W = document.getElementById('title').offsetWidth;
+};
+window.renderFrame = (f) => {
+  const T = window.TOTAL_FRAMES, o = T - 16;
+  const sh = A.ease.outCubic(A.p(f, 0, 10)) * (1 - A.p(f, o + 4, 12));
+  document.getElementById('shade').style.opacity = sh;
+  const kk = A.ease.outCubic(A.p(f, 2, 10)) * (1 - A.ease.inCubic(A.p(f, o + 6, 9)));
+  const k = document.getElementById('kick'); k.style.clipPath = `inset(0 ${(1 - kk) * 100}% 0 0)`;
+  const kt = A.ease.outCubic(A.p(f, 6, 12)) * (1 - A.ease.inCubic(A.p(f, o, 10)));
+  const t = document.getElementById('title');
+  t.style.transform = `translateY(${(1 - kt) * 60}px)`; t.style.clipPath = `inset(0 0 ${(1 - kt) * 100}% 0)`;
+  const kb = A.ease.outCubic(A.p(f, 12, 12)) * (1 - A.ease.inCubic(A.p(f, o + 2, 10)));
+  const b = document.getElementById('bar'); b.style.width = (W * kb) + 'px';
+};
+</script>
+</body></html>

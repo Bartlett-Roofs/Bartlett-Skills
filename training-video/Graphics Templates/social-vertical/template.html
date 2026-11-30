@@ -1,0 +1,110 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Poppins;font-weight:700;src:url(../fonts/poppins-latin-700-normal.woff2)}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+/* Social safe zone (Reels / TikTok / Shorts): keep clear of top 240 (app header), bottom 480 (description,
+   music, handle) and right 180 (like / comment / share column). Graphics live inside x 60..900. */
+#topshade{position:absolute;left:0;right:0;top:0;height:760px;background:linear-gradient(to bottom,rgba(0,0,0,.42),rgba(0,0,0,.18) 60%,transparent);opacity:0}
+.st{position:absolute;top:0;left:0;width:300px;text-align:center;transform-origin:50% 50%}
+.st svg{display:block;margin:0 auto;overflow:visible;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.st .nm{font-family:Poppins;font-weight:700;font-size:40px;letter-spacing:2px;color:#fff;text-transform:uppercase;margin-top:16px;
+  text-shadow:0 3px 12px rgba(0,0,0,.7);white-space:nowrap}
+.st .ct{font-family:Poppins;font-weight:700;font-size:30px;letter-spacing:1px;color:#fff;margin-top:0;white-space:nowrap;text-shadow:0 3px 10px rgba(0,0,0,.7);
+  }
+#name{position:absolute;left:60px;top:1090px}
+#kick{display:inline-block;background:#1BBC9B;color:#fff;font-family:Poppins;font-weight:700;font-size:26px;letter-spacing:3px;
+  text-transform:uppercase;padding:6px 18px 5px;white-space:nowrap}
+#title{font-family:Poppins;font-weight:700;font-size:72px;letter-spacing:2px;color:#fff;text-transform:uppercase;white-space:nowrap;
+  line-height:1;padding:12px 6px 16px 2px;text-shadow:0 3px 16px rgba(0,0,0,.65)}
+#bar{height:7px;background:#1BBC9B;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#line{position:absolute;left:60px;width:840px;bottom:500px;text-align:center;white-space:nowrap}
+#inner{position:relative;display:inline-block}
+.w{position:relative;z-index:2;display:inline-block;font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:58px;
+  color:#fff;padding:4px 11px 6px;margin:0 -2px;letter-spacing:.3px;
+  -webkit-text-stroke:5px rgba(0,0,0,.72);paint-order:stroke fill;text-shadow:0 3px 6px rgba(0,0,0,.75),0 0 18px rgba(0,0,0,.55)}
+#box{position:absolute;z-index:1;top:0;height:100%;border-radius:10px;background:#1BBC9B;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+</style>
+<script src="../lib/anim.js"></script>
+</head><body>
+<!-- Vertical social overlay (1080x1920, render with "size":[1080,1920]).
+     DATA: { durationFrames,
+       name: {kicker, title, t0, t1},                                   presenter lower third (training-banner look)
+       pages: [{t0,t1,words:[{w,t0,t1}]}],                              training karaoke captions (rule 28)
+       states: [{d, w, h, label, city, keys:[{t, x, s, o}]}] }           teal state shapes, keyframed x-centre/scale/opacity
+     All times in seconds. -->
+<div id="topshade"></div>
+<div id="states"></div>
+<div id="name"><div id="kick"></div><div id="title"></div><div id="bar"></div></div>
+<div id="line"><div id="inner"><div id="box"></div></div></div>
+<script>
+let D, P = [], cur = -1, spans = [], W = 0, ST = [];
+const BOX_W = 240, BOX_H = 210, TOP = 240;
+window.TOTAL_FRAMES = 300;
+window.setup = async (d) => {
+  D = d; P = d.pages || []; window.TOTAL_FRAMES = d.durationFrames || 300;
+  if (d.name) { document.getElementById('kick').textContent = d.name.kicker || ''; document.getElementById('title').textContent = d.name.title; }
+  else document.getElementById('name').style.display = 'none';
+  const host = document.getElementById('states');
+  ST = (d.states || []).map(s => {
+    const k = Math.min(BOX_W / s.w, BOX_H / s.h), w = s.w * k, h = s.h * k;
+    const el = document.createElement('div'); el.className = 'st';
+    el.innerHTML = `<div style="height:${BOX_H}px;display:flex;align-items:center;justify-content:center">
+      <svg width="${w}" height="${h}" viewBox="0 0 ${s.w} ${s.h}"><path d="${s.d}" fill="#1BBC9B" stroke="#fff" stroke-width="${3 / k}" stroke-linejoin="round" fill-rule="evenodd"/></svg></div>
+      <div class="nm">${s.label}</div>${s.city ? `<div class="ct">${s.city}</div>` : ''}`;
+    host.appendChild(el); return { el, keys: s.keys };
+  });
+  await document.fonts.ready;
+  W = document.getElementById('title').offsetWidth;
+};
+function keyAt(keys, t) {
+  if (t <= keys[0].t) return keys[0];
+  for (let i = 1; i < keys.length; i++) if (t < keys[i].t) {
+    const a = keys[i - 1], b = keys[i], g = A.ease.outCubic((t - a.t) / (b.t - a.t));
+    return { x: A.lerp(a.x, b.x, g), s: A.lerp(a.s, b.s, g), o: A.lerp(a.o, b.o, g) };
+  }
+  return keys[keys.length - 1];
+}
+function build(i) {
+  const inner = document.getElementById('inner');
+  [...inner.querySelectorAll('.w')].forEach(e => e.remove());
+  spans = P[i].words.map(w => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w.w; inner.appendChild(s); return s; });
+}
+window.renderFrame = (f) => {
+  const t = f / 30;
+  // states
+  let shade = 0;
+  ST.forEach(s => {
+    const k = keyAt(s.keys, t);
+    s.el.style.opacity = k.o; shade = Math.max(shade, k.o);
+    s.el.style.transform = `translate(${k.x - 150}px, ${TOP}px) scale(${k.s})`;
+  });
+  document.getElementById('topshade').style.opacity = shade;
+  // presenter title (banner timings, in frames)
+  if (D.name) {
+    const a = D.name.t0 * 30, o = D.name.t1 * 30 - 16;
+    const kk = A.ease.outCubic(A.p(f, a + 2, 10)) * (1 - A.ease.inCubic(A.p(f, o + 6, 9)));
+    document.getElementById('kick').style.clipPath = `inset(0 ${(1 - kk) * 100}% 0 0)`;
+    const kt = A.ease.outCubic(A.p(f, a + 6, 12)) * (1 - A.ease.inCubic(A.p(f, o, 10)));
+    const ti = document.getElementById('title');
+    ti.style.transform = `translateY(${(1 - kt) * 60}px)`; ti.style.clipPath = `inset(0 0 ${(1 - kt) * 100}% 0)`;
+    const kb = A.ease.outCubic(A.p(f, a + 12, 12)) * (1 - A.ease.inCubic(A.p(f, o + 2, 10)));
+    document.getElementById('bar').style.width = (W * kb) + 'px';
+  }
+  // captions (same behaviour as training-captions)
+  const i = P.findIndex(p => t >= p.t0 - 0.05 && t < p.t1);
+  const line = document.getElementById('line'), box = document.getElementById('box');
+  if (i < 0) { line.style.opacity = 0; return; }
+  if (i !== cur) { build(i); cur = i; }
+  const p = P[i];
+  line.style.opacity = Math.min(1, A.p(t, p.t0 - 0.05, 0.13), A.p(p.t1 - t, 0, 0.13));
+  let k = 0; p.words.forEach((w, j) => { if (t >= w.t0) k = j; });
+  const prevK = Math.max(0, k - 1);
+  const target = spans[k], from = spans[prevK];
+  const g = A.ease.outCubic(A.p(t, p.words[k].t0, 0.066));
+  box.style.left = A.lerp(from.offsetLeft, target.offsetLeft, k === 0 ? 1 : g) + 'px';
+  box.style.width = A.lerp(from.offsetWidth, target.offsetWidth, k === 0 ? 1 : g) + 'px';
+  box.style.opacity = t >= p.words[0].t0 ? 1 : 0;
+};
+</script>
+</body></html>

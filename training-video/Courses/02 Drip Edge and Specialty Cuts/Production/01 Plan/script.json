@@ -1,0 +1,48 @@
+{
+ "_source": "Drive docs '01 Script - Roofing - Sales|Production - 02 Drip Edge and Specialty Cuts' (replaced 2026-11-17), copied verbatim. exclude = the Sales How line.",
+ "sections": {
+  "01": {
+   "name": "Installation eave vs rake",
+   "what": "Drip edge is L-shaped metal at roof edges that kicks water off the fascia. It goes on eaves and rakes.",
+   "why": "At the eave, water runs over the metal and drips off. At the rake, metal on top keeps wind-driven rain out.",
+   "install": "At the eave, start low, lap pieces 2 inches, and nail every 12 inches. Roll underlayment over it. Then install a rake drip edge from the bottom up, upper pieces lapping over lower.",
+   "exclude": "Eave drip edge goes under the underlayment. Rake drip edge goes over it. Lap 2 inches and nail every 12 inches."
+  },
+  "03": {
+   "name": "2 ft rule",
+   "what": "The 2 ft rule means no drip edge piece on the roof is shorter than 2 feet.",
+   "why": "Short pieces lack a nailing surface, work loose, and leave gaps for water.",
+   "install": "Before nailing the second-to-last piece, measure what's left. If the last piece would be under 2 feet, trim the second-to-last so both end pieces are at least 2 feet.",
+   "exclude": "Near the end of a run, plan the last two pieces to split the remaining space."
+  },
+  "04": {
+   "name": "Interior/exterior corners",
+   "what": "Making corner cuts is how a drip edge turns exterior and interior corners on the roof edge.",
+   "why": "A butt joint leaves an open seam where water and wind hit hardest. A folded corner has no gap.",
+   "install": "Exterior corner: V-notch the top flange and bend the face around. Interior corner: cut straight down the flange and bend inward. Lap at least 2 inches, upslope piece on top, seal, and nail near the bend.",
+   "exclude": "Notch the flange and fold one continuous piece around the corner. Lap joints 2 inches and nails every 12 inches."
+  },
+  "05": {
+   "name": "Eave to rake transition",
+   "what": "This is where the rake drip edge meets the eave drip edge at the bottom of the gable.",
+   "why": "Rake water must land on top of the eave metal. If reversed, water runs behind it into the fascia.",
+   "install": "Let the eave piece run an inch past the rake. Mark where the rake piece crosses the eave and snip the face there. Fold the flap down over the eave metal, keeping 2 inches of overlap. Nail every 12 inches.",
+   "exclude": "The rake piece laps over the eave piece at least 2 inches, with a small tab folded over the eave metal."
+  },
+  "06": {
+   "name": "Peaks",
+   "what": "The peak is where the two rake drip edges meet at the top of a gable.",
+   "why": "An open gap lets water and wind run behind both pieces and exposes the sheathing edge.",
+   "install": "Run the first rake piece past the peak and trim flush. Cut the second piece's face at the peak angle with a relief cut so it folds over the first, lapping at least 2 inches. Seal and nail every 12 inches.",
+   "exclude": "Cut both rake pieces to the roof pitch angle, with one lapping cleanly over the other."
+  },
+  "07": {
+   "name": "When to rivet",
+   "what": "Riveting joins two pieces of thin sheet metal with a pop rivet instead of a nail.",
+   "why": "Some joints have no wood behind them. Without rivets they open up and rattle in the wind.",
+   "install": "Rivet where two pieces overlap with nothing behind to nail, such as peaks and folds. Drill a 1/8 inch hole, run sealant between laps, and set the rivet every 2 to 3 inches along a seam.",
+   "exclude": "Drill a small hole through both layers and set a color-matched 1/8 inch rivet, with sealant between laps."
+  }
+ },
+ "_note_r3": "2026-11-18: Valley Metal (02) removed - deleted from the Production script on Drive (Prod notes 0:44-1:18)"
+}

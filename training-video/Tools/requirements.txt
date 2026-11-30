@@ -1,0 +1,5 @@
+onnx-asr[gpu,hub]
+onnxruntime-gpu[cuda,cudnn]
+opencv-python-headless
+pillow
+numpy

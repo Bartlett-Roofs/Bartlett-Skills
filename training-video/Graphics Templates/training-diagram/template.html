@@ -1,0 +1,1330 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Poppins;font-weight:700;src:url(../fonts/poppins-latin-700-normal.woff2)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;
+  background:radial-gradient(ellipse 85% 75% at 50% 40%, #5A6F86 0%, #3A4B5E 45%, #1C2530 100%)}
+#grid{position:absolute;inset:0;
+  background-image:linear-gradient(rgba(3,140,116,.22) 2px,transparent 2px),linear-gradient(90deg,rgba(3,140,116,.22) 2px,transparent 2px);
+  background-size:120px 120px;background-position:0 30px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 35%,#000 100%)}
+canvas{position:absolute;inset:0}
+#ov{position:absolute;inset:0}
+.lab{position:absolute;font-family:Poppins;font-weight:700;font-size:32px;color:#fff;letter-spacing:1.5px;
+  white-space:nowrap;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.55);padding-bottom:10px}
+.lab::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:var(--w,100%);background:#1BBC9B}
+.lab.bad::after{background:#E7191F}
+#blackout{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#outro{position:absolute;inset:0;font-family:Poppins;font-weight:700;color:#fff;text-transform:uppercase;pointer-events:none}
+#outro .ck{position:absolute;left:150px;top:250px}
+#outro .ck .kick{font-size:26px;letter-spacing:4px;color:#1BBC9B;margin-bottom:26px}
+#outro .ck .it{display:flex;align-items:center;font-size:40px;letter-spacing:1.5px;margin:0 0 22px;text-shadow:0 3px 14px rgba(0,0,0,.5)}
+#outro .ck .it svg{margin-right:22px;flex:none}
+#outro .ttl{position:absolute;left:0;right:0;top:600px;text-align:center}
+#outro .ttl .kick{font-size:28px;letter-spacing:6px;color:#1BBC9B}
+#outro .ttl .big{font-size:70px;letter-spacing:3px;margin-top:14px;text-shadow:0 4px 18px rgba(0,0,0,.55)}
+#outro .ttl .bar{height:6px;background:#1BBC9B;margin:22px auto 0;width:0}
+#outro .badge{position:absolute;left:960px;top:470px}
+#panel{position:absolute;right:90px;top:80px;font-family:Poppins;font-weight:700;color:#fff;font-size:30px;line-height:1.55;
+  letter-spacing:1px;text-transform:uppercase;background:rgba(28,37,48,.72);border-left:7px solid #1BBC9B;padding:18px 28px;opacity:0}
+</style>
+<script src="../lib/anim.js"></script>
+<script src="../lib/house-badge.js"></script>
+<script src="../lib/three-global.js"></script>
+<script src="../node_modules/three/build/three.cjs"></script>
+<script src="../lib/three-global-end.js"></script>
+</head><body>
+<div id="grid"></div>
+<canvas id="c" width="1920" height="1080"></canvas>
+<svg id="ov" width="1920" height="1080"></svg>
+<div id="labs"></div><div id="panel"></div><div id="outro"></div><div id="blackout"></div>
+<script>
+/* Training-video roof diagram (GAF-style "animation of what it is").
+   DATA: { scene: "layering"|"capnails"|"wrapovers"|"valley"|"wall"|"highwater", durationFrames?: 300 }
+   Bartlett navy field + deep-teal grid + teal callout bars; materials coloured to match the real job footage. */
+const T3 = THREE, V = (x, y, z) => new T3.Vector3(x, y, z);
+const renderer = new T3.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1920, 1080, false); renderer.setClearColor(0x000000, 0);
+const scene = new T3.Scene();
+const cam = new T3.PerspectiveCamera(30, 1920 / 1080, 0.1, 200);
+scene.add(new T3.HemisphereLight(0xffffff, 0x2a3644, 1.5));
+const sun = new T3.DirectionalLight(0xffffff, 2.3); sun.position.set(6, 12, 9); scene.add(sun);
+const rim = new T3.DirectionalLight(0x9fe8d6, 0.5); rim.position.set(-8, 4, -6); scene.add(rim);
+
+// ---------- textures ----------
+function canvasTex(draw, size = 512) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'); draw(g, size, A.rng(size));
+  const t = new T3.CanvasTexture(c); t.wrapS = t.wrapT = T3.RepeatWrapping; t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+const TEX = {
+  // Colours sampled from the job footage: OSB deck, black gritty ice & water shield,
+  // charcoal synthetic underlayment with white print + orange nail-target dots, orange cap nails, black pipe.
+  osbdeck: canvasTex((g, s, r) => { g.fillStyle = '#D5BC8E'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 520; i++) { const c = 160 + r() * 60; g.fillStyle = `rgba(${c},${c * 0.78},${c * 0.5},${0.25 + r() * 0.35})`;
+      g.save(); g.translate(r() * s, r() * s); g.rotate((r() - 0.5) * 0.9); g.fillRect(-18 - r() * 14, -4, 36 + r() * 28, 7 + r() * 4); g.restore(); }
+    g.strokeStyle = 'rgba(110,80,40,.35)'; g.lineWidth = 3; g.strokeRect(1, 1, s - 2, s - 2); }),
+  iws: canvasTex((g, s, r) => { g.fillStyle = '#383A3E'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 9000; i++) { const v = r() < 0.5 ? 70 + r() * 50 : 10; g.fillStyle = `rgba(${v},${v},${v + 4},${0.35 + r() * 0.4})`; g.fillRect(r() * s, r() * s, 1.6, 1.6); }
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, 0, s, 18); }),
+  syn: canvasTex((g, s, r) => { g.fillStyle = '#2D3036'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(255,255,255,${r() * 0.03})`; g.fillRect(r() * s, r() * s, 2, 2); }
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.setLineDash([22, 14]);
+    for (const y of [26, s - 26]) { g.beginPath(); g.moveTo(0, y); g.lineTo(s, y); g.stroke(); }
+    g.setLineDash([]); g.fillStyle = 'rgba(255,255,255,.28)'; g.font = 'bold 32px Arial';
+    g.fillText('UNDERLAYMENT', 24, 150); g.fillText('UNDERLAYMENT', 250, 390);
+    g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 6; g.beginPath(); g.arc(120, 300, 70, 3.6, 5.8); g.stroke(); g.beginPath(); g.arc(400, 210, 60, 0.4, 2.6); g.stroke();
+    g.fillStyle = 'rgba(214,92,60,.65)'; for (let x = 32; x < s; x += 128) for (const y of [64, 320]) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } }),
+  sheathing: canvasTex((g, s, r) => { g.fillStyle = '#D5BC8E'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 520; i++) { const c = 160 + r() * 60; g.fillStyle = `rgba(${c},${c * 0.78},${c * 0.5},${0.25 + r() * 0.35})`;
+      g.save(); g.translate(r() * s, r() * s); g.rotate((r() - 0.5) * 0.9); g.fillRect(-18 - r() * 14, -4, 36 + r() * 28, 7 + r() * 4); g.restore(); }
+    g.strokeStyle = 'rgba(60,50,40,.55)'; g.lineWidth = 4; for (let x = 0; x < s; x += 128) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, s); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(s, x); g.stroke(); } }),
+  siding: canvasTex((g, s) => { g.fillStyle = '#E9E5DC'; g.fillRect(0, 0, s, s); g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 4;
+    for (let x = 0; x < s; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, s); g.stroke(); } }),
+  shingle: canvasTex((g, s, r) => { g.fillStyle = '#4B4E54'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 9000; i++) { const v = 40 + r() * 80; g.fillStyle = `rgba(${v},${v},${v + 6},.45)`; g.fillRect(r() * s, r() * s, 1.8, 1.8); }
+    g.fillStyle = 'rgba(0,0,0,.45)'; for (let y = 0, row = 0; y < s; y += 64, row++) { g.fillRect(0, y, s, 5);
+      for (let x = (row % 2) * 64; x < s; x += 128) g.fillRect(x, y, 4, 64); } }),
+  wrap: canvasTex((g, s) => { g.fillStyle = '#F3F5F6'; g.fillRect(0, 0, s, s); g.fillStyle = 'rgba(60,70,80,.30)';
+    g.font = 'bold 34px Arial'; g.translate(0, s); g.rotate(-Math.PI / 2); for (let y = 60; y < s; y += 140) g.fillText('HOUSE WRAP', 40 + (y % 280 ? 120 : 0), y); }),
+};const MAT = {};
+function mat(name, opts) { return new T3.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0, side: T3.DoubleSide, transparent: true,
+  polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, opts)); }
+const mk = {
+  deck: () => mat('deck', { map: TEX.osbdeck }), shingle: () => mat('sh', { map: TEX.shingle, roughness: 0.95 }), iws: () => mat('iws', { map: TEX.iws, roughness: 0.95 }),
+  syn: () => mat('syn', { map: TEX.syn, roughness: 0.55 }), siding: () => mat('s', { map: TEX.siding }),
+  osb: () => mat('o', { map: TEX.sheathing }), wrap: () => mat('w', { map: TEX.wrap, roughness: 0.6 }),
+  metal: () => mat('m', { color: 0xB9C2CA, metalness: 0.55, roughness: 0.35 }),
+  glass: () => mat('g', { color: 0x28465E, metalness: 0.3, roughness: 0.15 }), frame: () => mat('f', { color: 0xEEEEEE }),
+};
+
+// ---------- sheets: thin slabs defined by 4 corners, revealed by rolling and/or dropping in ----------
+const sheets = [];
+function slabGeometry(a, b, c, d, n, base, t, texScale, uvqIn) {
+  const o = n.clone().multiplyScalar(base), u = n.clone().multiplyScalar(base + t);
+  const B = [a, b, c, d].map(p => p.clone().add(o)), U = [a, b, c, d].map(p => p.clone().add(u));
+  const lu = a.distanceTo(d) / texScale, lv = a.distanceTo(b) / texScale;
+  const uvq = uvqIn || [[0, 0], [0, lv], [lu, lv], [lu, 0]];   // uvqIn: explicit UVs per corner (shingle pieces, 04)
+  const pos = [], uv = [];
+  const quad = (P, idx, uvs) => { for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(...P[idx[k]].toArray()); uv.push(...uvs[k]); } };
+  quad(U, [0, 1, 2, 3], uvq); quad(B, [0, 3, 2, 1], [uvq[0], uvq[3], uvq[2], uvq[1]]);
+  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad([B[i], B[j], U[j], U[i]], [0, 1, 2, 3], [[0, 0], [1, 0], [1, 0.02], [0, 0.02]]); }
+  const g = new T3.BufferGeometry();
+  g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals(); return g;
+}
+/* sheet({quad:[a,b,c,d], mat, base, t, up, roll:[f0,dur], drop:[f0,dur], hide:[f0,dur]})
+   a-b is the starting edge, it rolls out toward d-c. */
+function sheet(o) {
+  o = Object.assign({ base: 0, t: 0.02, up: V(0, 1, 0), texScale: 4, roll: null, drop: null }, o);
+  const [a, b, c, d] = o.quad;
+  let n = new T3.Vector3().subVectors(d, a).cross(new T3.Vector3().subVectors(b, a)).normalize();
+  if (n.dot(o.up) < 0) n.negate();
+  o.n = n; o.mesh = new T3.Mesh(new T3.BufferGeometry(), o.mat); scene.add(o.mesh); sheets.push(o); return o;
+}
+/* foldSheet({edges:[[p,q], ...], mat, base, t, up, roll:[f0,dur], mode:'length'|'sweep', drop, hide}) - rule 23:
+   ONE continuous sheet bent over a ridge / hip / corner (no seam at the bend). edges = the sheet's fold lines in
+   order (first edge, every bend, last edge), each [p, q] running the same way; panels between them may lie in
+   different planes. Offsets are mitred at each bend so the top and bottom faces meet exactly.
+   mode 'length': rolls out along p->q (all panels at once); 'sweep': reveals from the first edge toward the last. */
+function foldSheet(o) {
+  o = Object.assign({ base: 0, t: 0.012, up: V(0, 1, 0), texScale: 4, mode: 'length', roll: null, drop: null }, o);
+  if (o.edgeFn) o.edges = o.edgeFn(0);   // edgeFn(f): fold lines that move over time (e.g. a lap lifting open)
+  foldNormals(o);
+  o.fold = true; o.mesh = new T3.Mesh(new T3.BufferGeometry(), o.mat); scene.add(o.mesh); sheets.push(o); return o;
+}
+function foldNormals(o) {
+  const E = o.edges, PN = [];
+  for (let i = 0; i < E.length - 1; i++) {
+    const nn = new T3.Vector3().subVectors(E[i][1], E[i][0]).cross(new T3.Vector3().subVectors(E[i + 1][0], E[i][0])).normalize();
+    if (nn.dot(o.up) < 0) nn.negate(); PN.push(nn);
+  }
+  o.EN = E.map((_, i) => { if (i === 0) return PN[0].clone(); if (i === E.length - 1) return PN[i - 1].clone();
+    const m = PN[i - 1].clone().add(PN[i]).normalize(); return m.multiplyScalar(1 / Math.max(m.dot(PN[i]), 0.3)); });
+  o.PN = PN;
+}
+function updateFold(o, f) {
+  const r = o.roll ? A.ease.inOutCubic(A.p(f, o.roll[0], o.roll[1])) : 1;
+  const dr = o.drop ? A.ease.outCubic(A.p(f, o.drop[0], o.drop[1])) : 1;
+  const hd = o.hide ? 1 - A.p(f, o.hide[0], o.hide[1]) : 1;
+  const vis = r > 0.002 && dr > 0.002 && hd > 0.002;
+  o.mesh.visible = vis; if (!vis) return;
+  if (o.edgeFn) { o.edges = o.edgeFn(f); foldNormals(o); }
+  let E = o.edges.map(([p, q]) => [p.clone(), q.clone()]), N = o.EN.map(n => n.clone());
+  if (o.mode === 'length') E = E.map(([p, q]) => [p, p.clone().lerp(q, r)]);
+  else {   // sweep: keep whole panels up to the reveal distance, then a partial last panel
+    const mid = E.map(([p, q]) => p.clone().add(q).multiplyScalar(0.5)), d = [0];
+    for (let i = 1; i < E.length; i++) d.push(d[i - 1] + mid[i].distanceTo(mid[i - 1]));
+    const D = d[d.length - 1] * r; let k = 1; while (k < E.length - 1 && d[k] < D) k++;
+    const u = Math.min(1, (D - d[k - 1]) / Math.max(d[k] - d[k - 1], 1e-6));
+    const last = [E[k - 1][0].clone().lerp(E[k][0], u), E[k - 1][1].clone().lerp(E[k][1], u)];
+    // a cut edge inside panel k-1 takes that panel's own normal (the mitred normal only belongs on the bend itself)
+    E = E.slice(0, k).concat([last]); N = N.slice(0, k).concat([u < 1 ? o.PN[k - 1].clone() : o.EN[k].clone()]);
+  }
+  const lift = o.base + (1 - dr) * (o.dropDist || 1.6);
+  const B = E.map(([p, q], i) => [p.clone().add(N[i].clone().multiplyScalar(lift)), q.clone().add(N[i].clone().multiplyScalar(lift))]);
+  const U = E.map(([p, q], i) => [p.clone().add(N[i].clone().multiplyScalar(lift + o.t)), q.clone().add(N[i].clone().multiplyScalar(lift + o.t))]);
+  const pos = [], uv = [], ts = o.texScale;
+  const vAt = [0]; for (let i = 1; i < E.length; i++) vAt.push(vAt[i - 1] + E[i][0].distanceTo(E[i - 1][0]) / ts);
+  const quad = (P, uvs) => { for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(...P[k].toArray()); uv.push(...uvs[k]); } };
+  for (let i = 0; i < E.length - 1; i++) {
+    const l0 = E[i][0].distanceTo(E[i][1]) / ts, l1 = E[i + 1][0].distanceTo(E[i + 1][1]) / ts;
+    const uvs = [[0, vAt[i]], [0, vAt[i + 1]], [l1, vAt[i + 1]], [l0, vAt[i]]];
+    quad([U[i][0], U[i + 1][0], U[i + 1][1], U[i][1]], uvs);
+    quad([B[i][0], B[i][1], B[i + 1][1], B[i + 1][0]], [uvs[0], uvs[3], uvs[2], uvs[1]]);
+    const e = [[0, 0], [1, 0], [1, 0.02], [0, 0.02]];
+    quad([B[i][0], B[i + 1][0], U[i + 1][0], U[i][0]], e); quad([B[i][1], B[i + 1][1], U[i + 1][1], U[i][1]], e);
+  }
+  const e = [[0, 0], [1, 0], [1, 0.02], [0, 0.02]], n = E.length - 1;
+  quad([B[0][0], B[0][1], U[0][1], U[0][0]], e); quad([B[n][0], B[n][1], U[n][1], U[n][0]], e);
+  o.mesh.geometry.dispose(); const g = new T3.BufferGeometry();
+  g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals(); o.mesh.geometry = g;
+  o.mat.opacity = Math.min(dr * 1.4, 1) * hd;
+}
+function updateSheet(o, f) {
+  if (o.fold) return updateFold(o, f);
+  const r = o.roll ? A.ease.inOutCubic(A.p(f, o.roll[0], o.roll[1])) : 1;
+  const dr = o.drop ? A.ease.outCubic(A.p(f, o.drop[0], o.drop[1])) : 1;
+  const hd = o.hide ? 1 - A.p(f, o.hide[0], o.hide[1]) : 1;
+  const vis = r > 0.002 && dr > 0.002 && hd > 0.002;
+  o.mesh.visible = vis; if (!vis) return;
+  const [a, b, c, d] = o.quad;
+  const c2 = b.clone().lerp(c, r), d2 = a.clone().lerp(d, r);
+  o.mesh.geometry.dispose();
+  o.mesh.geometry = slabGeometry(a, b, c2, d2, o.n, o.base + (1 - dr) * (o.dropDist || 1.6), o.t, o.texScale, o.uvq);
+  o.mat.opacity = Math.min(dr * 1.4, 1) * hd;
+}
+// ---------- extra objects: nails, chevrons, lines ----------
+const pops = [];   // {mesh, f0, scale}
+function nail(p, n, f0) {
+  const g = new T3.CylinderGeometry(0.11, 0.11, 0.035, 24);
+  const m = new T3.Mesh(g, mat('n', { color: 0xE5481E, roughness: 0.45 }));
+  const head = new T3.Mesh(new T3.CylinderGeometry(0.035, 0.035, 0.05, 16), mat('h', { color: 0xD8DCE0, metalness: 0.7, roughness: 0.3 }));
+  head.position.y = 0.012; m.add(head);
+  m.position.copy(p).add(n.clone().multiplyScalar(0.03)); m.quaternion.setFromUnitVectors(V(0, 1, 0), n);
+  scene.add(m); pops.push({ mesh: m, f0 });
+}
+const flows = [];  // chevrons sliding down a slope
+function flow(from, to, n, f0, f1, count, color = '#2F9BE0', period = 55) {
+  for (let i = 0; i < count; i++) {
+    // drawn as flat 2D chevrons on the overlay (projected from 3D) so they always read clearly
+    const ns = 'http://www.w3.org/2000/svg', g = document.createElementNS(ns, 'g');
+    for (const [col, wdt] of [[color === '#FFFFFF' ? '#1C2530' : '#ffffff', 15], [color, 8]]) {
+      const pth = document.createElementNS(ns, 'polyline'); pth.setAttribute('points', '-24,-14 0,12 24,-14');
+      pth.setAttribute('fill', 'none'); pth.setAttribute('stroke', col); pth.setAttribute('stroke-width', wdt);
+      pth.setAttribute('stroke-linecap', 'round'); pth.setAttribute('stroke-linejoin', 'round'); g.appendChild(pth);
+    }
+    document.getElementById('ov').appendChild(g);
+    flows.push({ g, from, to, n, f0: f0 + i * Math.round(period / count), f1, period });
+  }
+}
+const lines = [];  // dashed chalk / reference lines drawn on over time
+function line(p0, p1, color, f0, dur, dashed = true) {
+  const g = new T3.BufferGeometry().setFromPoints([p0, p1]);
+  const m = dashed ? new T3.LineDashedMaterial({ color, dashSize: 0.35, gapSize: 0.22, linewidth: 2, transparent: true })
+                   : new T3.LineBasicMaterial({ color, transparent: true });
+  const l = new T3.Line(g, m); l.computeLineDistances(); scene.add(l); lines.push({ l, p0, p1, f0, dur });
+}
+// ---------- callouts ----------
+const callouts = []; // {at, text, dx, dy, f0, f1}
+const ticks = [];    // per-frame custom animation hooks
+function panel(lines, f0, f1 = 1e9) { document.getElementById('panel').innerHTML = lines.join('<br>'); window.__panel = f0; window.__panelEnd = f1; }
+function callout(at, text, dx, dy, f0, f1 = 1e9, bad = false) {
+  const el = document.createElement('div'); el.className = bad ? 'lab bad' : 'lab'; el.textContent = text; document.getElementById('labs').appendChild(el);
+  const ln = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); ln.setAttribute('fill', 'none'); ln.setAttribute('stroke', '#fff'); ln.setAttribute('stroke-width', '3');
+  const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); dot.setAttribute('r', '9'); dot.setAttribute('fill', bad ? '#E7191F' : '#1BBC9B'); dot.setAttribute('stroke', '#fff'); dot.setAttribute('stroke-width', '3');
+  document.getElementById('ov').append(ln, dot);
+  callouts.push({ at, text, dx, dy, f0, f1, el, ln, dot });
+}
+function project(p) { const v = p.clone().project(cam); return [(v.x + 1) / 2 * 1920, (1 - v.y) / 2 * 1080]; }
+function updateCallouts(f) {
+  for (const c of callouts) {
+    const k = A.ease.outCubic(A.p(f, c.f0, 12)) * (1 - A.p(f, c.f1, 10));
+    const [x, y] = project(c.at), ex = x + c.dx;
+    let ey = y + c.dy;
+    // keep clear of the Step lower third (bottom-left, x < 1000, y > 780)
+    { const w0 = c.el.offsetWidth, l0 = c.dx >= 0 ? ex + 14 : ex - 14 - w0;
+      if (l0 < 1000 && ey + 20 > 780) ey = Math.min(ey, 740);
+      ey = Math.max(ey, 90); }
+    const lk = A.ease.outCubic(A.p(f, c.f0, 9));
+    c.dot.setAttribute('cx', x); c.dot.setAttribute('cy', y); c.dot.setAttribute('opacity', k);
+    const mx = x + (ex - x) * lk, my = y + (ey - y) * lk;
+    c.ln.setAttribute('points', `${x},${y} ${mx},${my}`); c.ln.setAttribute('opacity', k);
+    const w = c.el.offsetWidth; let left = c.dx >= 0 ? ex + 14 : ex - 14 - w; left = Math.min(Math.max(left, 70), 1850 - w);
+    c.el.style.left = left + 'px'; c.el.style.top = (ey - 30) + 'px';
+    const tk = A.ease.outCubic(A.p(f, c.f0 + 6, 12));
+    c.el.style.opacity = tk * (1 - A.p(f, c.f1, 10));
+    c.el.style.clipPath = `inset(0 ${(1 - tk) * 100}% 0 0)`;
+  }
+}
+// ---------- camera ----------
+let CAM = { target: V(0, 1, 0), r: 18, el: 24, az0: 28, az1: 36, push: 0.92 };
+function updateCam(f) {
+  const k = A.ease.inOutCubic(A.p(f, 0, window.TOTAL_FRAMES));
+  if (CAM.target1) CAM.target = CAM.target0.clone().lerp(CAM.target1, A.ease.inOutCubic(A.p(f, CAM.tf0, CAM.tfd)));
+  const az = T3.MathUtils.degToRad(A.lerp(CAM.az0, CAM.az1, k)), el = T3.MathUtils.degToRad(CAM.el);
+  const r = CAM.r * A.lerp(1, CAM.push, k);
+  cam.position.set(CAM.target.x + r * Math.cos(el) * Math.sin(az), CAM.target.y + r * Math.sin(el), CAM.target.z + r * Math.cos(el) * Math.cos(az));
+  cam.lookAt(CAM.target);
+}
+
+// ---------- scenes ----------
+const Hs = 3.2, Ws = 5.5, Ls = 6;         // gable: rise, run, half-length (feet)
+const PF = (x, v) => V(x, Hs * v, Ws * (1 - v));   // front slope point, v = 0 eave .. 1 ridge
+const PB = (x, v) => V(x, Hs * v, -Ws * (1 - v));  // back slope point
+const front = (v0, v1, x0 = -Ls, x1 = Ls) => [PF(x0, v0), PF(x0, v1), PF(x1, v1), PF(x1, v0)];
+const back = (v0, v1, x0 = -Ls, x1 = Ls) => [PB(x0, v0), PB(x0, v1), PB(x1, v1), PB(x1, v0)];
+const SLOPE_LEN = Math.hypot(Hs, Ws), FT = 1 / SLOPE_LEN; // one foot in v units
+const nF = new T3.Vector3().subVectors(PF(0, 1), PF(0, 0)).cross(V(1, 0, 0)).normalize();
+const nFront = nF.y < 0 ? nF.negate() : nF;
+const DECK = 0.06, IWS_B = 0.075, SYN_B = 0.09;
+function gableDeck(roll) {
+  sheet({ quad: front(0, 1), mat: mk.deck(), t: DECK, texScale: 4, roll });
+  sheet({ quad: back(0, 1), mat: mk.deck(), t: DECK, texScale: 4, roll });
+}
+const COURSE = [[0.30, 0.70], [0.63, 1.0]]; // underlayment courses (v), lapping 0.07 (~6")
+
+const SCENES = {
+  layering() {
+    CAM = { target: V(0, 1.3, 1.0), r: 25, el: 22, az0: 24, az1: 34, push: 0.92 };
+    gableDeck(null);
+    sheet({ quad: back(0, 1), mat: mk.syn(), base: DECK, t: 0.012 });
+    sheet({ quad: front(0, 0.42), mat: mk.iws(), base: DECK, t: 0.014, roll: [15, 34] });
+    callout(PF(-3.5, 0.18), 'Ice & water shield first', -170, 150, 34);
+    sheet({ quad: front(...COURSE[0]), mat: mk.syn(), base: DECK + 0.016, t: 0.012, roll: [64, 36] });
+    sheet({ quad: front(...COURSE[1]), mat: mk.syn(), base: DECK + 0.03, t: 0.012, roll: [110, 36] });
+    callout(PF(3.2, 0.665), 'Each row laps the one below', 150, -170, 138);
+    flow(PF(-1.2, 0.97), PF(-1.2, 0.03), nFront, 175, 1e9, 3);
+    flow(PF(1.6, 0.97), PF(1.6, 0.03), nFront, 190, 1e9, 3);
+    callout(PF(-1.2, 0.5), 'Water sheds over every lap', -260, -200, 200);
+  },
+  capnails() {
+    CAM = { target: V(0.6, 1.8, 2.0), r: 13.5, el: 30, az0: 14, az1: 22, push: 0.88 };
+    gableDeck(null);
+    sheet({ quad: front(0, 0.42), mat: mk.iws(), base: DECK, t: 0.014 });
+    sheet({ quad: front(...COURSE[0]), mat: mk.syn(), base: DECK + 0.016, t: 0.012 });
+    sheet({ quad: front(...COURSE[1]), mat: mk.syn(), base: DECK + 0.03, t: 0.012 });
+    const top = DECK + 0.045;
+    // laps: every 6" along the lap line, sweeping left to right
+    let i = 0; for (let x = -Ls + 0.25; x <= Ls; x += 0.5, i++) nail(PF(x, COURSE[1][0] + 0.03).add(nFront.clone().multiplyScalar(top)), nFront, 30 + i * 2.5);
+    callout(PF(4.25, COURSE[1][0] + 0.03).add(nFront.clone().multiplyScalar(top)), '6" apart on the laps', 120, -190, 50);
+    // field: 12" grid
+    i = 0; for (let v = COURSE[0][0] + 0.06; v < COURSE[1][0] - 0.02; v += FT) for (let x = -Ls + 0.5; x <= Ls; x += 1, i++) nail(PF(x, v).add(nFront.clone().multiplyScalar(top)), nFront, 115 + i * 1.6);
+    i = 0; for (let v = COURSE[1][0] + 0.03 + FT; v < 0.97; v += FT) for (let x = -Ls + 0.5; x <= Ls; x += 1, i++) nail(PF(x, v).add(nFront.clone().multiplyScalar(top)), nFront, 150 + i * 1.6);
+    callout(PF(-3.5, COURSE[0][0] + 0.06 + FT).add(nFront.clone().multiplyScalar(top)), '12" in the field', -220, 190, 135);
+  },
+  wrapovers() {
+    CAM = { target: V(0, 2.2, 0), r: 20, el: 30, az0: 58, az1: 66, push: 0.9 };
+    gableDeck(null);
+    for (const side of [front, back]) {
+      sheet({ quad: side(0, 0.42), mat: mk.iws(), base: DECK, t: 0.014 });
+      sheet({ quad: side(...COURSE[0]), mat: mk.syn(), base: DECK + 0.016, t: 0.012 });
+    }
+    const wrap = 0.5 / SLOPE_LEN; // 6"
+    // front top row runs over the ridge onto the back slope - ONE piece bent over the peak (rule 23: no seam)
+    const over = (P, Q, v0) => [[P(-Ls, v0), P(Ls, v0)], [P(-Ls, 1), P(Ls, 1)], [Q(-Ls, 1 - wrap), Q(Ls, 1 - wrap)]];
+    foldSheet({ edges: over(PF, PB, COURSE[1][0]), mat: mk.syn(), base: DECK + 0.03, t: 0.012, roll: [25, 40] });
+    callout(PB(4.6, 1 - wrap / 2), '6" min. past the peak', 160, -170, 70);
+    // then the back top row wraps over onto the front, on top of it
+    foldSheet({ edges: over(PB, PF, COURSE[1][0]), mat: mk.syn(), base: DECK + 0.046, t: 0.012, roll: [120, 40] });
+    callout(PF(-4.6, 1 - wrap / 2), 'Same from the other side', -200, 170, 165);
+  },
+  valley() {
+    const s = 7 / 12, S = 6, w = 1.5, trim = 0.5, Y = S * s;
+    CAM = { target: V(-1.6, 1.6, -1.6), r: 22, el: 32, az0: 38, az1: 50, push: 0.9 };
+    const up = V(0, 1, 0);
+    const PA = [V(0, 0, 0), V(0, 0, S), V(-S, Y, S), V(-S, Y, -S)];   // plane y = -s*x
+    const PBq = [V(0, 0, 0), V(S, 0, 0), V(S, Y, -S), V(-S, Y, -S)];  // plane y = -s*z
+    sheet({ quad: PA, mat: mk.deck(), t: DECK, up }); sheet({ quad: PBq, mat: mk.deck(), t: DECK, up });
+    line(V(0, DECK + 0.03, 0), V(-S, Y + DECK + 0.03, -S), 0xffffff, 8, 18);
+    callout(V(-2, 2 * s + 0.1, -2), 'Snap the valley center', -240, -170, 12, 70);
+    sheet({ quad: [V(0, 0, 0), V(0, 0, w), V(-S, Y, -S + w), V(-S, Y, -S)], mat: mk.iws(), base: DECK, t: 0.014, roll: [40, 40] });
+    sheet({ quad: [V(0, 0, 0), V(w, 0, 0), V(-S + w, Y, -S), V(-S, Y, -S)], mat: mk.iws(), base: DECK, t: 0.014, roll: [40, 40] });
+    callout(V(-3.2, 3.2 * s + 0.15, -3.2), 'Ice & water shield centered', -260, -150, 82);
+    sheet({ quad: [V(0, 0, trim), V(0, 0, S), V(-S, Y, S), V(-S, Y, -S + trim)], mat: mk.syn(), base: DECK + 0.016, t: 0.012, roll: [125, 40] });
+    sheet({ quad: [V(trim, 0, 0), V(S, 0, 0), V(S, Y, -S), V(-S + trim, Y, -S)], mat: mk.syn(), base: DECK + 0.016, t: 0.012, roll: [170, 40] });
+    callout(V(-1.2 + trim, 1.2 * s + 0.12, -1.2), 'Underlayment laps over, trimmed 6" from center', 170, 150, 200);
+  },
+  wall() {
+    const s = 7 / 12, zW = -4, yW = 7 * s, H = 3.4;
+    CAM = { target: V(0, 3.4, -2.2), r: 17, el: 16, az0: 28, az1: 38, push: 0.88 };
+    const up = V(0, 1, 0), toCam = V(0, 0, 1);
+    const SL = (x, z) => V(x, s * (3 - z), z);
+    sheet({ quad: [SL(-4, 3), SL(-4, zW), SL(4, zW), SL(4, 3)], mat: mk.deck(), t: DECK, up });
+    sheet({ quad: [V(-4, yW - 0.4, zW), V(-4, yW + H, zW), V(4, yW + H, zW), V(4, yW - 0.4, zW)], mat: mk.osb(), t: 0.12, up: V(0, 0, -1) });
+    // IWS on the deck against the wall, then turned up the wall
+    sheet({ quad: [SL(-4, -2.4), SL(-4, zW), SL(4, zW), SL(4, -2.4)], mat: mk.iws(), base: DECK, t: 0.014, up, roll: [15, 34] });
+    sheet({ quad: [V(-4, yW, zW), V(4, yW, zW), V(4, yW + 0.36, zW), V(-4, yW + 0.36, zW)], mat: mk.iws(), base: 0.012, t: 0.014, up: toCam, roll: [55, 18] });
+    callout(V(2.6, yW + 0.2, zW + 0.03), 'Turned 3-4" up the wall', 170, -190, 66);
+    // step / apron flashing over it
+    sheet({ quad: [SL(-4, -3.35), SL(-4, zW + 0.02), SL(4, zW + 0.02), SL(4, -3.35)], mat: mk.metal(), base: DECK + 0.03, t: 0.02, up, drop: [118, 22] });
+    sheet({ quad: [V(-4, yW + 0.03, zW), V(4, yW + 0.03, zW), V(4, yW + 0.62, zW), V(-4, yW + 0.62, zW)], mat: mk.metal(), base: 0.035, t: 0.02, up: toCam, drop: [118, 22] });
+    callout(SL(-2.4, -3.6).add(V(0, DECK + 0.06, 0)), 'Flashing goes over it', -200, 190, 134);
+    // house wrap laps down over the flashing
+    sheet({ quad: [V(-4, yW + H, zW), V(4, yW + H, zW), V(4, yW + 0.32, zW), V(-4, yW + 0.32, zW)], mat: mk.wrap(), base: 0.06, t: 0.01, up: toCam, roll: [185, 36], texScale: 4 });
+    callout(V(-1.5, yW + 1.6, zW + 0.08), 'House wrap laps over the flashing', -230, -170, 215);
+  },
+  highwater() {
+    const s = 7 / 12, z0 = 3.5, zTop = -3.5, zWall = 2.5;
+    CAM = { target: V(0, 1.6, 0.6), r: 21, el: 22, az0: 22, az1: 32, push: 0.9 };
+    const up = V(0, 1, 0), SL = (x, z) => V(x, s * (z0 - z), z);
+    const n = new T3.Vector3().subVectors(SL(0, zTop), SL(0, z0)).cross(V(1, 0, 0)).normalize(); if (n.y < 0) n.negate();
+    sheet({ quad: [SL(-5, z0), SL(-5, zTop), SL(5, zTop), SL(5, z0)], mat: mk.deck(), t: DECK, up });
+    // exterior wall below the eave (shows where the wall line is)
+    sheet({ quad: [V(-5, -3.2, zWall), V(5, -3.2, zWall), V(5, SL(0, zWall).y - 0.05, zWall), V(-5, SL(0, zWall).y - 0.05, zWall)], mat: mk.siding(), t: 0.15, up: V(0, 0, -1) });
+    line(SL(-5, zWall).add(n.clone().multiplyScalar(DECK + 0.04)), SL(5, zWall).add(n.clone().multiplyScalar(DECK + 0.04)), 0xffffff, 10, 20);
+    callout(SL(4.2, zWall).add(n.clone().multiplyScalar(DECK)), 'Exterior wall line', 170, 120, 16, 120);
+    sheet({ quad: [SL(-5, z0), SL(-5, 0.3), SL(5, 0.3), SL(5, z0)], mat: mk.iws(), base: DECK, t: 0.014, up, roll: [40, 36] });
+    line(SL(-5, 0.5).add(n.clone().multiplyScalar(DECK + 0.05)), SL(5, 0.5).add(n.clone().multiplyScalar(DECK + 0.05)), 0xFFD51E, 80, 16);
+    callout(SL(-3, 1.5).add(n.clone().multiplyScalar(DECK + 0.03)), '24" min. inside the wall line', -230, 190, 88);
+    // pipe with a diamond patch
+    const pc = SL(2.6, -1.4);
+    const pipe = new T3.Mesh(new T3.CylinderGeometry(0.22, 0.22, 1.8, 32), mat('p', { color: 0x1E2023, metalness: 0.1, roughness: 0.6 }));
+    pipe.position.copy(pc).add(V(0, 0.75, 0)); scene.add(pipe);
+    const dv = new T3.Vector3().subVectors(SL(0, -1), SL(0, 0)).normalize().multiplyScalar(1.0);
+    sheet({ quad: [pc.clone().sub(dv), pc.clone().add(V(-1.0, 0, 0)), pc.clone().add(dv), pc.clone().add(V(1.0, 0, 0))], mat: mk.iws(), base: DECK, t: 0.014, up, drop: [130, 22] });
+    callout(pc.clone().add(V(0, 1.6, 0)), 'Pipes', 150, -120, 142);
+    // skylight with an IWS collar
+    const sk = SL(-2.4, -1.6), skw = 1.0, skl = 1.3;
+    const coll = (x0, x1, za, zb) => sheet({ quad: [SL(x0, za), SL(x0, zb), SL(x1, zb), SL(x1, za)], mat: mk.iws(), base: DECK, t: 0.014, up, drop: [175, 22] });
+    coll(-2.4 - skw - 0.5, -2.4 + skw + 0.5, -1.6 + skl + 0.5, -1.6 - skl - 0.5);
+    const box = new T3.Mesh(new T3.BoxGeometry(skw * 2, 0.45, skl * 2 * Math.hypot(1, s) / 1), [mk.frame(), mk.frame(), mk.glass(), mk.frame(), mk.frame(), mk.frame()]);
+    box.position.copy(sk).add(V(0, 0.3, 0)); box.rotation.x = Math.atan(s); scene.add(box);
+    box.visible = false; window.__sky = { box, f0: 205 };
+    callout(sk.clone().add(V(-0.6, 0.6, 0)), 'Skylights', -170, -150, 205);
+  },
+
+  // v6: Wall Why/How timed to the scripted VO (420f). Frames include the +11 the assembler skips at the start.
+  wall2() {
+    const s = 7 / 12, zW = -4, yW = 7 * s, H = 3.4;
+    CAM = { target: V(0, 3.4, -2.2), r: 17, el: 16, az0: 26, az1: 40, push: 0.88 };
+    const up = V(0, 1, 0), toCam = V(0, 0, 1), SL = (x, z) => V(x, s * (3 - z), z);
+    sheet({ quad: [SL(-4, 3), SL(-4, zW), SL(4, zW), SL(4, 3)], mat: mk.deck(), t: DECK, up });
+    sheet({ quad: [V(-4, yW - 0.4, zW), V(-4, yW + H, zW), V(4, yW + H, zW), V(4, yW - 0.4, zW)], mat: mk.osb(), t: 0.12, up: V(0, 0, -1) });
+    callout(V(-2.5, yW + 0.05, zW + 0.05), 'Roof-to-wall joint', -220, -180, 18, 120, true);
+    flow(V(-2.5, yW + 2.6, zW + 0.12), V(-2.5, yW + 0.1, zW + 0.12), toCam, 30, 1e9, 2);
+    sheet({ quad: [SL(-4, -2.4), SL(-4, zW), SL(4, zW), SL(4, -2.4)], mat: mk.iws(), base: DECK, t: 0.014, up, roll: [60, 30] });
+    sheet({ quad: [V(-4, yW, zW), V(4, yW, zW), V(4, yW + 0.36, zW), V(-4, yW + 0.36, zW)], mat: mk.iws(), base: 0.012, t: 0.014, up: toCam, roll: [96, 18] });
+    callout(V(2.4, yW + 0.2, zW + 0.03), 'Turned-up membrane = the backup', 170, -190, 104, 220);
+    callout(V(2.6, yW + 0.2, zW + 0.03), 'Run it 3-4" up the wall', 170, -190, 230);
+    sheet({ quad: [SL(-4, -3.35), SL(-4, zW + 0.02), SL(4, zW + 0.02), SL(4, -3.35)], mat: mk.metal(), base: DECK + 0.03, t: 0.02, up, drop: [345, 22] });
+    sheet({ quad: [V(-4, yW + 0.03, zW), V(4, yW + 0.03, zW), V(4, yW + 0.62, zW), V(-4, yW + 0.62, zW)], mat: mk.metal(), base: 0.035, t: 0.02, up: toCam, drop: [345, 22] });
+    callout(SL(-2.4, -3.6).add(V(0, DECK + 0.06, 0)), 'Flashing goes on the outside', -200, 190, 355);
+  },
+  // v6: High Water "How" timed to the scripted VO (372f): skylights, chimneys, pipes, then eaves 24" inside the wall line.
+  highwater3() {
+    const s = 7 / 12, z0 = 3.5, zTop = -3.5, zWall = 2.5;
+    CAM = { target: V(-0.2, 1.9, 0.2), r: 23, el: 25, az0: 24, az1: 36, push: 0.9 };
+    const up = V(0, 1, 0), SL = (x, z) => V(x, s * (z0 - z), z), SY = z => s * (z0 - z);
+    const n = new T3.Vector3().subVectors(SL(0, zTop), SL(0, z0)).cross(V(1, 0, 0)).normalize(); if (n.y < 0) n.negate();
+    const lift = h => n.clone().multiplyScalar(h);
+    const grow = (obj, f0, d = 14) => { obj.visible = false; ticks.push(f => { const k = A.ease.outBack(Math.max(A.p(f, f0, d), 0), 1.4);
+      obj.visible = f >= f0; obj.scale.set(1, Math.max(k, 0.01), 1); }); };
+    sheet({ quad: [SL(-5, z0), SL(-5, zTop), SL(5, zTop), SL(5, z0)], mat: mk.deck(), t: DECK, up });
+    sheet({ quad: [V(-5, -3.2, zWall), V(5, -3.2, zWall), V(5, SY(zWall) - 0.05, zWall), V(-5, SY(zWall) - 0.05, zWall)], mat: mk.siding(), t: 0.15, up: V(0, 0, -1) });
+    const sk = new T3.Group(), skg = new T3.BoxGeometry(1.7, 0.45, 2.1); skg.translate(0, 0.22, 0);
+    sk.add(new T3.Mesh(skg, [mk.frame(), mk.frame(), mk.glass(), mk.frame(), mk.frame(), mk.frame()]));
+    sk.position.copy(SL(-2.6, -1.4)).add(lift(DECK)); sk.rotation.x = Math.atan(s); scene.add(sk); grow(sk, 100);
+    sheet({ quad: [SL(-3.9, -0.1), SL(-3.9, -2.7), SL(-1.3, -2.7), SL(-1.3, -0.1)], mat: mk.iws(), base: DECK, t: 0.014, up, drop: [104, 16] });
+    callout(SL(-2.6, -1.4).add(V(0, 0.6, 0)), 'Skylights', -190, -150, 108);
+    const chim = new T3.Group(), cg = new T3.BoxGeometry(1.3, 3.2, 1.3); cg.translate(0, 1.6, 0);
+    chim.add(new T3.Mesh(cg, [mk.osb(), mk.osb(), mat('ct', { color: 0x30343A }), mk.osb(), mk.osb(), mk.osb()]));
+    chim.position.copy(SL(0.7, -2.5)).add(V(0, -0.55, 0)); scene.add(chim); grow(chim, 124);
+    sheet({ quad: [SL(-0.3, -1.6), SL(-0.3, -3.4), SL(1.7, -3.4), SL(1.7, -1.6)], mat: mk.iws(), base: DECK, t: 0.014, up, drop: [130, 16] });
+    callout(SL(0.7, -1.75).add(V(0, 1.2, 0)), 'Chimneys', 150, -150, 134);
+    const pc = SL(3.1, -1.1);
+    const pipe = new T3.Group(), pg = new T3.CylinderGeometry(0.22, 0.22, 1.9, 32); pg.translate(0, 0.95, 0);
+    pipe.add(new T3.Mesh(pg, mat('p', { color: 0x1E2023, metalness: 0.1, roughness: 0.6 }))); pipe.position.copy(pc).add(V(0, -0.2, 0)); scene.add(pipe); grow(pipe, 152, 10);
+    const dv = new T3.Vector3().subVectors(SL(0, -1), SL(0, 0)).normalize().multiplyScalar(0.95);
+    sheet({ quad: [pc.clone().sub(dv), pc.clone().add(V(-0.95, 0, 0)), pc.clone().add(dv), pc.clone().add(V(0.95, 0, 0))], mat: mk.iws(), base: DECK, t: 0.014, up, drop: [156, 14] });
+    callout(pc.clone().add(V(0, 1.5, 0)), 'Pipe penetrations', 210, 70, 160);
+    sheet({ quad: [SL(-5, z0), SL(-5, 0.3), SL(5, 0.3), SL(5, z0)], mat: mk.iws(), base: DECK, t: 0.014, up, roll: [204, 34] });
+    line(SL(-5, 0.5).add(lift(DECK + 0.05)), SL(5, 0.5).add(lift(DECK + 0.05)), 0xFFD51E, 250, 16);
+    callout(SL(-1.2, 1.5).add(lift(DECK + 0.03)), '24" min. inside the wall line', -230, 190, 256);
+    line(SL(-5, zWall).add(lift(DECK + 0.04)), SL(5, zWall).add(lift(DECK + 0.04)), 0xffffff, 316, 18);
+    callout(SL(4.2, zWall).add(lift(DECK)), 'Exterior wall line', 170, 120, 322);
+  },
+  // v6: High Water "Why" - ice dam at the eave pushes water up under the shingles; cutaway shows the IWS beneath (310f)
+  icedam() {
+    CAM = { target: V(0, 0.9, 3.0), r: 15, el: 20, az0: 30, az1: 40, push: 0.9 };
+    gableDeck(null);
+    sheet({ quad: front(0, 0.45), mat: mk.iws(), base: DECK, t: 0.014 });
+    sheet({ quad: front(0.4, 1), mat: mk.syn(), base: DECK + 0.016, t: 0.012 });
+    const SB = DECK + 0.03, bands = [[0, 0.22], [0.2, 0.42], [0.4, 0.62], [0.6, 0.82], [0.8, 1.0]];
+    const low = [];
+    bands.forEach(([a, b], i) => { const o = sheet({ quad: front(a, b), mat: mk.shingle(), base: SB + i * 0.012, t: 0.03, texScale: 3 }); if (i < 3) low.push(o); });
+    let i = 0; for (let x = -Ls + 0.6; x < Ls; x += 1.2, i++) for (const v of [0.12, 0.32]) nail(PF(x, v).add(nFront.clone().multiplyScalar(DECK + 0.02)), nFront, 150 + i);
+    const ice = new T3.Group(), ig = new T3.BoxGeometry(Ls * 2, 0.5, 0.7); ig.translate(0, 0.25, 0);
+    ice.add(new T3.Mesh(ig, mat('ice', { color: 0xE6F3FA, roughness: 0.25, metalness: 0.05, opacity: 0.92 })));
+    ice.position.copy(PF(0, 0.06)).add(nFront.clone().multiplyScalar(SB + 0.06)); ice.rotation.x = -Math.atan(Hs / Ws); scene.add(ice);
+    ice.visible = false; ticks.push(f => { const k = A.ease.outCubic(Math.max(A.p(f, 20, 18), 0)); ice.visible = f >= 20; ice.scale.set(1, Math.max(k, 0.01), 1); });
+    const pool = sheet({ quad: front(0.1, 0.3), mat: mat('pool', { color: 0x4FA9E3, roughness: 0.1, metalness: 0.2 }), base: SB + 0.09, t: 0.01, roll: [34, 26] });
+    callout(PF(-3, 0.08).add(V(0, 0.5, 0)), 'Ice dam + pooling water', -220, -170, 34, 145, true);
+    flow(PF(1.2, 0.16), PF(1.2, 0.55), nFront, 82, 1e9, 3);
+    flow(PF(-1.6, 0.16), PF(-1.6, 0.55), nFront, 90, 1e9, 3);
+    callout(PF(1.2, 0.45), 'Water pushed under the shingles', 200, -180, 92, 145, true);
+    ticks.push(f => { const k = A.ease.inOutCubic(A.p(f, 148, 26)); for (const o of low) { o.mat.opacity = Math.min(o.mat.opacity, 1 - 0.82 * k); o.mat.depthWrite = k < 0.02; }
+      pool.mat.opacity = Math.min(pool.mat.opacity, 0.6 * (1 - k)); });
+    callout(PF(2.4, 0.22).add(nFront.clone().multiplyScalar(DECK + 0.03)), 'IWS seals around nails, holds standing water', 170, -200, 165);
+  },
+  // v4: High Water Areas timed to the VO -- each area appears as he names it (390f):
+  // eaves ~1.5s, "high water areas" ~4.5s, chimneys ~7.9s, wall interactions ~8.8s, skylights ~11.0s, pipes ~11.9s
+  highwater2() {
+    const s = 7 / 12, z0 = 3.5, zTop = -3.5, zWall = 2.5;
+    CAM = { target: V(-0.2, 1.9, 0.2), r: 24, el: 24, az0: 20, az1: 34, push: 0.9 };
+    const up = V(0, 1, 0), SL = (x, z) => V(x, s * (z0 - z), z), SY = z => s * (z0 - z);
+    const n = new T3.Vector3().subVectors(SL(0, zTop), SL(0, z0)).cross(V(1, 0, 0)).normalize(); if (n.y < 0) n.negate();
+    const lift = h => n.clone().multiplyScalar(h);
+    const grow = (obj, f0, d = 14) => { obj.visible = false; ticks.push(f => { const k = A.ease.outBack(Math.max(A.p(f, f0, d), 0), 1.4);
+      obj.visible = f >= f0; obj.scale.set(1, Math.max(k, 0.01), 1); }); };
+    sheet({ quad: [SL(-5, z0), SL(-5, zTop), SL(5, zTop), SL(5, z0)], mat: mk.deck(), t: DECK, up });
+    sheet({ quad: [V(-5, -3.2, zWall), V(5, -3.2, zWall), V(5, SY(zWall) - 0.05, zWall), V(-5, SY(zWall) - 0.05, zWall)], mat: mk.siding(), t: 0.15, up: V(0, 0, -1) });
+    line(SL(-5, zWall).add(lift(DECK + 0.04)), SL(5, zWall).add(lift(DECK + 0.04)), 0xffffff, 10, 20);
+    callout(SL(4.2, zWall).add(lift(DECK)), 'Exterior wall line', 170, 120, 16, 110);
+    // eaves (he says "eaves" at ~1.5 s)
+    sheet({ quad: [SL(-5, z0), SL(-5, 0.3), SL(5, 0.3), SL(5, z0)], mat: mk.iws(), base: DECK, t: 0.014, up, roll: [36, 34] });
+    line(SL(-5, 0.5).add(lift(DECK + 0.05)), SL(5, 0.5).add(lift(DECK + 0.05)), 0xFFD51E, 76, 16);
+    callout(SL(-1.2, 1.5).add(lift(DECK + 0.03)), '24" min. inside the wall line', -230, 190, 82, 215);
+    panel(['High water areas:', 'eaves, chimneys, walls,', 'skylights, pipes'], 128, 214);
+    // chimney (~7.9 s)
+    const chim = new T3.Group(), cg = new T3.BoxGeometry(1.3, 3.2, 1.3); cg.translate(0, 1.6, 0);
+    chim.add(new T3.Mesh(cg, [mk.osb(), mk.osb(), mat('ct', { color: 0x30343A }), mk.osb(), mk.osb(), mk.osb()]));
+    chim.position.copy(SL(0.7, -2.5)).add(V(0, -0.55, 0)); scene.add(chim); grow(chim, 228);
+    sheet({ quad: [SL(-0.3, -1.6), SL(-0.3, -3.4), SL(1.7, -3.4), SL(1.7, -1.6)], mat: mk.iws(), base: DECK, t: 0.014, up, drop: [236, 16] });
+    callout(SL(0.7, -1.75).add(V(0, 1.2, 0)), 'Chimneys', 150, -150, 238);
+    // sidewall (~8.8 s)
+    const wall = new T3.Group(), wg = new T3.BoxGeometry(0.25, 5.4, 4.0); wg.translate(0, 2.7, 0);
+    wall.add(new T3.Mesh(wg, mk.osb())); wall.position.set(-5.13, SY(0.3) - 0.4, -1.6); scene.add(wall); grow(wall, 258);
+    sheet({ quad: [SL(-5, 0.3), SL(-5, zTop), SL(-4.25, zTop), SL(-4.25, 0.3)], mat: mk.iws(), base: DECK, t: 0.014, up, drop: [264, 16] });
+    sheet({ quad: [V(-4.99, SY(0.3), 0.3), V(-4.99, SY(0.3) + 0.4, 0.3), V(-4.99, SY(zTop) + 0.4, zTop), V(-4.99, SY(zTop), zTop)], mat: mk.iws(), base: 0.01, t: 0.014, up: V(1, 0, 0), drop: [266, 16] });
+    callout(SL(-4.6, -1.0).add(V(0, 0.5, 0)), 'Walls', -170, -160, 268);
+    // skylight (~11.0 s)
+    const sk = new T3.Group(), skg = new T3.BoxGeometry(1.7, 0.45, 2.1); skg.translate(0, 0.22, 0);
+    sk.add(new T3.Mesh(skg, [mk.frame(), mk.frame(), mk.glass(), mk.frame(), mk.frame(), mk.frame()]));
+    sk.position.copy(SL(-2.3, -1.4)).add(lift(DECK)); sk.rotation.x = Math.atan(s); scene.add(sk); grow(sk, 322);
+    sheet({ quad: [SL(-3.6, -0.1), SL(-3.6, -2.7), SL(-1.0, -2.7), SL(-1.0, -0.1)], mat: mk.iws(), base: DECK, t: 0.014, up, drop: [324, 16] });
+    callout(SL(-2.3, -1.4).add(V(0, 0.6, 0)), 'Skylights', -190, 160, 328);
+    // pipe (~11.9 s)
+    const pc = SL(3.1, -1.1);
+    const pipe = new T3.Group(), pg = new T3.CylinderGeometry(0.22, 0.22, 1.9, 32); pg.translate(0, 0.95, 0);
+    pipe.add(new T3.Mesh(pg, mat('p', { color: 0x1E2023, metalness: 0.1, roughness: 0.6 }))); pipe.position.copy(pc).add(V(0, -0.2, 0)); scene.add(pipe); grow(pipe, 348, 10);
+    const dv = new T3.Vector3().subVectors(SL(0, -1), SL(0, 0)).normalize().multiplyScalar(0.95);
+    sheet({ quad: [pc.clone().sub(dv), pc.clone().add(V(-0.95, 0, 0)), pc.clone().add(dv), pc.clone().add(V(0.95, 0, 0))], mat: mk.iws(), base: DECK, t: 0.014, up, drop: [352, 14] });
+    callout(pc.clone().add(V(0, 1.5, 0)), 'Pipes', 210, 70, 354);
+  },
+
+  // Outro (v5): the whole roof assembles layer by layer while a "what we covered" checklist ticks through,
+  // then the camera settles and the course title + house badge land. Fades in from / out to black.  (330f)
+  // DATA: { scene: "outro", items: [...6 section names], title: "...", kicker: "..." }
+  outro() {
+    const D = window.__data || {};
+    const items = D.items || ['Layering', 'Cap Nails', 'Wrap Overs', 'Valley Installation', 'Wall Interactions', 'High Water Areas'];
+    CAM = { target: V(-4.6, 1.5, 0.6), target0: V(-4.6, 1.5, 0.6), target1: V(0, 4.4, 0.2), tf0: 186, tfd: 74, r: 31, el: 22, az0: 12, az1: 30, push: 1.04 };
+    const DD = 7;
+    sheet({ quad: front(0, 1), mat: mk.deck(), t: DECK, drop: [8, 34], dropDist: DD });
+    sheet({ quad: back(0, 1), mat: mk.deck(), t: DECK, drop: [14, 34], dropDist: DD });
+    sheet({ quad: front(0, 0.42), mat: mk.iws(), base: DECK, t: 0.014, drop: [34, 30], dropDist: DD });
+    sheet({ quad: back(0, 0.42), mat: mk.iws(), base: DECK, t: 0.014, drop: [40, 30], dropDist: DD });
+    sheet({ quad: front(...COURSE[0]), mat: mk.syn(), base: DECK + 0.016, t: 0.012, drop: [56, 30], dropDist: DD });
+    sheet({ quad: back(...COURSE[0]), mat: mk.syn(), base: DECK + 0.016, t: 0.012, drop: [62, 30], dropDist: DD });
+    sheet({ quad: front(COURSE[1][0], 1), mat: mk.syn(), base: DECK + 0.03, t: 0.012, drop: [76, 30], dropDist: DD });
+    sheet({ quad: back(COURSE[1][0], 1), mat: mk.syn(), base: DECK + 0.03, t: 0.012, drop: [82, 30], dropDist: DD });
+    const top = DECK + 0.045;
+    let i = 0; for (let x = -Ls + 0.25; x <= Ls; x += 0.5, i++) nail(PF(x, COURSE[1][0] + 0.03).add(nFront.clone().multiplyScalar(top)), nFront, 112 + i * 1.2);
+    const ck = document.createElement('div'); ck.className = 'ck';
+    ck.innerHTML = `<div class="kick">What we covered</div>` + items.map(t => `<div class="it"><svg width="44" height="44" viewBox="0 0 44 44">
+      <circle cx="22" cy="22" r="20" fill="#1BBC9B"/><polyline points="12,23 19,30 32,15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>${t}</div>`).join('');
+    document.getElementById('outro').appendChild(ck);
+    const tt = document.createElement('div'); tt.className = 'ttl';
+    tt.innerHTML = `<div class="kick">${D.kicker || 'Bartlett Roofing Training'}</div><div class="big">${D.title || 'Underlayment &amp; Ice and Water Shield'}</div><div class="bar"></div>`;
+    document.getElementById('outro').appendChild(tt);
+    const bd = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); bd.setAttribute('width', 240); bd.setAttribute('height', 240);
+    bd.setAttribute('viewBox', '-120 -120 240 240'); bd.classList.add('badge'); bd.innerHTML = `<g>${houseBadge('ob')}</g>`;
+    document.getElementById('outro').appendChild(bd);
+    ticks.push(f => {
+      const T = window.TOTAL_FRAMES;
+      document.getElementById('blackout').style.opacity = Math.min(1, 1 - A.ease.inOutCubic(A.p(f, 0, 22)) + A.ease.inOutCubic(A.p(f, T - 34, 34)));
+      const out = 1 - A.ease.inCubic(A.p(f, 182, 18));
+      ck.querySelector('.kick').style.opacity = A.ease.outCubic(A.p(f, 52, 14)) * out;
+      [...ck.querySelectorAll('.it')].forEach((el, j) => { const k = A.ease.outCubic(A.p(f, 66 + j * 15, 14));
+        el.style.opacity = k * out; el.style.transform = `translateX(${(1 - k) * -40}px)`;
+        el.querySelector('circle').setAttribute('r', 20 * A.ease.outBack(Math.max(A.p(f, 70 + j * 15, 10), 0), 2)); });
+      const kt = A.ease.outCubic(A.p(f, 238, 18));
+      tt.style.opacity = kt; tt.style.transform = `translateY(${(1 - kt) * 30}px)`;
+      tt.querySelector('.kick').style.opacity = A.ease.outCubic(A.p(f, 232, 16));
+      tt.querySelector('.bar').style.width = (A.ease.inOutCubic(A.p(f, 252, 22)) * 520) + 'px';
+      const kb = Math.max(A.p(f, 222, 16), 0), sc = kb <= 0 ? 0 : A.ease.outBack(kb, 1.8);
+      bd.style.opacity = kb > 0 ? 1 : 0; bd.style.transform = `translate(-120px,-120px) scale(${sc * 0.9})`;
+      const dk = A.ease.inOutCubic(A.p(f, 222, 34)); document.getElementById('c').style.filter = `brightness(${1 - 0.5 * dk}) blur(${(dk * 5).toFixed(2)}px)`;
+    });
+  },
+
+  // ---- v3 scenes: things the VO talks about that we have no footage of ----
+  blowoff() { // "Synthetic underlayment is the waterproofing if a shingle blows off"  (150f)
+    CAM = { target: V(0, 1.4, 1.2), r: 22, el: 24, az0: 18, az1: 26, push: 0.92 };
+    gableDeck(null);
+    sheet({ quad: back(0, 1), mat: mk.shingle(), base: DECK, t: 0.03, texScale: 3 });
+    sheet({ quad: front(0, 1), mat: mk.syn(), base: DECK, t: 0.012 });
+    const SB = DECK + 0.016, bands = [[0, 0.27], [0.25, 0.52], [0.5, 0.77], [0.75, 1.0]];
+    bands.forEach(([a, b], i) => {
+      const o = { mat: mk.shingle(), base: SB + i * 0.012, t: 0.03, texScale: 3 };
+      if (i === 2) { sheet(Object.assign({ quad: front(a, b, -Ls, -1.3) }, o)); sheet(Object.assign({ quad: front(a, b, 1.3, Ls) }, o, { mat: mk.shingle() })); }
+      else sheet(Object.assign({ quad: front(a, b) }, o));
+    });
+    const patch = sheet({ quad: front(0.5, 0.77, -1.3, 1.3), mat: mk.shingle(), base: SB + 0.024, t: 0.03, texScale: 3 });
+    flow(V(-9, 4.2, 3.2), V(9, 4.6, 3.2), V(0, 0, 1), 6, 1e9, 3, '#FFFFFF', 40);
+    ticks.push(f => { const k = A.ease.inCubic(A.p(f, 30, 34));
+      patch.mesh.position.set(k * 7, k * 5, k * 1.5); patch.mesh.rotation.set(-k * 0.5, k * 0.4, -k * 0.7);
+      patch.mat.opacity = 1 - A.p(f, 50, 14); patch.mesh.visible = patch.mat.opacity > 0.02; });
+    callout(PF(-2.2, 0.64), 'Shingle blows off', -200, -170, 34, 80, true);
+    flow(PF(0, 0.76), PF(0, 0.03), nFront, 78, 1e9, 3);
+    callout(PF(0.6, 0.6), 'Underlayment keeps the deck dry', 220, -190, 88);
+  },
+  backlap() { // "Backwards lapping lets water in"  (120f)
+    CAM = { target: V(0, 1.5, 1.4), r: 19, el: 24, az0: 22, az1: 28, push: 0.92 };
+    gableDeck(null);
+    sheet({ quad: front(0, 0.36), mat: mk.iws(), base: DECK, t: 0.014 });
+    sheet({ quad: front(0.6, 1.0), mat: mk.syn(), base: DECK + 0.016, t: 0.012, roll: [2, 22] });   // upper row tucked UNDER
+    const t = T_({ lift: 1e9 });
+    if (!ON(t.lift)) {
+      sheet({ quad: front(0.3, 0.66), mat: mk.syn(), base: DECK + 0.034, t: 0.012, roll: [16, 22] });  // lower row laid on top: wrong
+      flow(PF(-1.2, 0.97), PF(-1.2, 0.6), nFront, 40, 1e9, 3);
+      flow(PF(1.4, 0.97), PF(1.4, 0.6), nFront, 48, 1e9, 3);
+      callout(PF(-1.2, 0.655), 'Backward lap: water runs under', -260, -190, 46, 1e9, true);
+      return;
+    }
+    // "lift" (Underlayment Sales V2, 0:24): make the backward lap obvious - the top edge of the wrongly-lapped lower
+    // row lifts open (one piece, bent), the water arrows run down into the open lap and vanish beneath it, and the
+    // deck under it turns wet.
+    const HINGE = 0.5, TOP = 0.66;
+    foldSheet({ edgeFn: f => { const k = A.ease.inOutCubic(A.p(f, t.lift, 24)) * 0.55;
+        const tip = x => PF(x, HINGE + (TOP - HINGE) * Math.cos(k * 1.4)).add(nFront.clone().multiplyScalar((TOP - HINGE) * SLOPE_LEN * Math.sin(k * 1.4)));
+        return [[PF(-Ls, 0.3), PF(Ls, 0.3)], [PF(-Ls, HINGE), PF(Ls, HINGE)], [tip(-Ls), tip(Ls)]]; },
+      mat: mk.syn(), base: DECK + 0.034, t: 0.012, roll: [16, 22] });
+    const wet = sheet({ quad: front(HINGE - 0.02, 0.62), mat: mat('wet', { color: 0x2F9BE0, roughness: 0.2 }), base: DECK + 0.03, t: 0.002, drop: [t.lift + 60, 30], dropDist: 0.001 });
+    for (const x of [-2.6, -0.6, 1.4, 3.2]) flow(PF(x, 0.97), PF(x, 0.6), nFront, t.lift + 24 + (x + 2.6) * 4, 1e9, 2, '#2F9BE0', 50);
+    callout(PF(-1.2, 0.62), 'Backward lap: water runs under', -260, -190, t.lift + 40, 1e9, true);
+  },
+  lowslope() { // "one layer 4:12+, two layers 2:12 to 4:12 with a 19-inch overlap"  (360f)
+    const W = 5.5, H = 5.5 * 3 / 12, LEN = Math.hypot(W, H) * 12;   // 3:12 roof, slope length in inches
+    const LF = (x, v) => V(x, H * v, W * (1 - v)), LB = (x, v) => V(x, H * v, -W * (1 - v));
+    const fq = (i0, i1) => [LF(-Ls, i0 / LEN), LF(-Ls, Math.min(i1, LEN) / LEN), LF(Ls, Math.min(i1, LEN) / LEN), LF(Ls, i0 / LEN)];
+    CAM = { target: V(0, 0.5, 1.6), r: 19, el: 17, az0: 38, az1: 48, push: 0.92 };
+    sheet({ quad: fq(0, LEN), mat: mk.deck(), t: DECK });
+    sheet({ quad: [LB(-Ls, 0), LB(-Ls, 1), LB(Ls, 1), LB(Ls, 0)], mat: mk.deck(), t: DECK });
+    panel(['4:12 and steeper: one layer', '2:12 to 4:12: two layers'], 8);
+    const T = 0.03;
+    sheet({ quad: fq(0, 19), mat: mk.syn(), base: DECK, t: T, roll: [30, 30] });
+    callout(LF(-3.5, 9 / LEN), '19" starter strip', -200, 160, 48, 150);
+    sheet({ quad: fq(0, 36), mat: mk.syn(), base: DECK + T, t: T, roll: [75, 32] });
+    sheet({ quad: fq(17, 53), mat: mk.syn(), base: DECK + 2 * T, t: T, roll: [125, 32] });
+    sheet({ quad: fq(34, 70), mat: mk.syn(), base: DECK + 3 * T, t: T, roll: [175, 32] });
+    callout(LF(3.6, 17 / LEN), '19" overlap', 190, 150, 150);
+    callout(LF(0.5, 44 / LEN), 'Two layers everywhere', 200, -190, 220);
+  },
+  laps() { // "2-inch side laps, 6-inch end laps, stagger the end laps"  (180f)
+    CAM = { target: V(0, 1.7, 1.6), r: 20, el: 30, az0: 8, az1: 15, push: 0.92 };
+    gableDeck(null);
+    sheet({ quad: front(0, 0.42), mat: mk.iws(), base: DECK, t: 0.014 });
+    const side = (2 / 12) / SLOPE_LEN, e = 0.25;  // 2" side lap; 6" end lap = 2 * 0.25 ft
+    const c1 = [0.30, 0.70], c2 = [0.70 - side, 1.0];
+    sheet({ quad: front(c1[0], c1[1], -Ls, 3 + e), mat: mk.syn(), base: DECK + 0.016, t: 0.012, roll: [6, 26] });
+    sheet({ quad: front(c1[0], c1[1], 3 - e, Ls), mat: mk.syn(), base: DECK + 0.03, t: 0.012, roll: [34, 18] });
+    callout(PF(3, 0.5), '6" end lap', 170, 170, 52);
+    sheet({ quad: front(c2[0], c2[1], -Ls, -3 + e), mat: mk.syn(), base: DECK + 0.044, t: 0.012, roll: [70, 16] });
+    sheet({ quad: front(c2[0], c2[1], -3 - e, Ls), mat: mk.syn(), base: DECK + 0.058, t: 0.012, roll: [88, 28] });
+    callout(PF(5, c2[0] + 0.004), '2" side lap', 160, -170, 100);
+    const lift = nFront.clone().multiplyScalar(DECK + 0.08);
+    line(PF(3, 0.72).add(lift), PF(-3, 0.72).add(lift), 0xFFD51E, 128, 18, true);
+    callout(PF(-1.5, 0.72).add(lift), 'Stagger end laps 6 ft apart', -230, -170, 134);
+  },
+  staples() { // "Staples and plain nails tear out of synthetic underlayment in the wind"  (180f)
+    CAM = { target: V(0, 1.5, 1.6), r: 22, el: 26, az0: 2, az1: 8, push: 0.93 };
+    gableDeck(null);
+    sheet({ quad: front(0, 0.42), mat: mk.iws(), base: DECK, t: 0.014 });
+    sheet({ quad: front(0.30, 0.66, -Ls, -0.25), mat: mk.syn(), base: DECK + 0.016, t: 0.012 });
+    sheet({ quad: front(0.30, 0.66, 0.25, Ls), mat: mk.syn(), base: DECK + 0.016, t: 0.012 });
+    sheet({ quad: front(0.62, 1.0, 0.25, Ls), mat: mk.syn(), base: DECK + 0.03, t: 0.012 });
+    line(PF(0, 0).add(nFront.clone().multiplyScalar(0.12)), PF(0, 1).add(nFront.clone().multiplyScalar(0.12)), 0xffffff, 0, 12, true);
+    // left: upper row held by staples -> lower edge flaps up and the staples pull out
+    const hinge = PF(-3, 1.0), flapQ = front(0.62, 1.0, -Ls, -0.25).map(p => p.clone().sub(hinge));
+    const grp = new T3.Group(); grp.position.copy(hinge); scene.add(grp);
+    const fm = mk.syn(); const flap = new T3.Mesh(slabGeometry(...flapQ, nFront, DECK + 0.03, 0.012, 4), fm); grp.add(flap);
+    const staples = [];
+    for (let x = -5.6; x < -0.6; x += 1.0) { const st = new T3.Mesh(new T3.BoxGeometry(0.28, 0.03, 0.05), mat('st', { color: 0xC9CED3, metalness: 0.7, roughness: 0.3 }));
+      st.position.copy(PF(x, 0.645)).add(nFront.clone().multiplyScalar(DECK + 0.05)); st.quaternion.setFromUnitVectors(V(0, 1, 0), nFront); scene.add(st); staples.push([st, st.position.clone(), x]); }
+    flow(PF(-7.5, 0.78).add(nFront.clone().multiplyScalar(0.9)), PF(7.5, 0.78).add(nFront.clone().multiplyScalar(0.9)), nFront, 10, 1e9, 4, '#FFFFFF', 44);
+    ticks.push(f => {
+      const k = A.p(f, 40, 40), th = k * (0.22 + 0.10 * Math.sin(f * 0.55)) + A.ease.inCubic(A.p(f, 80, 30)) * 0.25;
+      grp.rotation.x = -th;
+      for (const [st, p0, x] of staples) { const kk = A.ease.inCubic(A.p(f, 62 + (x + 6) * 3, 22));
+        st.position.copy(p0).add(nFront.clone().multiplyScalar(kk * 3)).add(V(kk * 1.5, 0, 0)); st.rotation.z = kk * 3; st.visible = kk < 0.98; }
+    });
+    // right: same row held by cap nails -> stays flat
+    let i = 0; for (let x = 0.75; x < Ls; x += 0.5, i++) nail(PF(x, 0.645).add(nFront.clone().multiplyScalar(DECK + 0.045)), nFront, 4 + i);
+    for (let x = 1.0; x < Ls; x += 1, i++) nail(PF(x, 0.82).add(nFront.clone().multiplyScalar(DECK + 0.045)), nFront, 4 + i);
+    callout(PF(-3, 0.7), 'Staples tear out', -220, -190, 70, 1e9, true);
+    callout(PF(3.25, 0.645).add(nFront.clone().multiplyScalar(DECK + 0.05)), 'Cap nails hold: 1" cap spreads the load', 150, 170, 105);
+  },
+  hipwrap() { // "wraps over a hip onto the adjacent slope"  (240f)
+    const s = 7 / 12, R = 5, Y = R * s, P0 = V(R, 0, R), P1 = V(0, Y, 0), w = 0.75, up = V(0, 1, 0);
+    CAM = { target: V(1.6, 1.4, 1.6), r: 21, el: 30, az0: 32, az1: 42, push: 0.92 };
+    const FQ = [V(-R, 0, R), V(-R, Y, 0), P1, P0];             // front slope (rolls toward the hip)
+    const SQ = [V(R, 0, -R), V(0, Y, -R), P1, P0];             // side slope (rolls toward the hip)
+    sheet({ quad: FQ, mat: mk.deck(), t: DECK, up }); sheet({ quad: SQ, mat: mk.deck(), t: DECK, up });
+    // each slope's sheet rolls up to the hip and keeps going over it - ONE piece bent over the hip (rule 23)
+    foldSheet({ edges: [[FQ[0], FQ[1]], [P0, P1], [P0.clone().add(V(0, 0, -w)), P1.clone().add(V(0, 0, -w))]], mat: mk.syn(), base: DECK, t: 0.012, up, roll: [12, 56], mode: 'sweep' });
+    callout(V(2.6, (R - 2.6) * s + 0.1, 2.6 - w / 2), '6" min. over the hip', 190, -170, 66);
+    foldSheet({ edges: [[SQ[0], SQ[1]], [P0, P1], [P0.clone().add(V(-w, 0, 0)), P1.clone().add(V(-w, 0, 0))]], mat: mk.syn(), base: DECK + 0.016, t: 0.012, up, roll: [112, 56], mode: 'sweep' });
+    callout(V(1.4 - w / 2, (R - 1.4) * s + 0.1, 1.4), 'Same from the other side', -220, -170, 168);
+  },
+  seam() { // "Without that wrap, a seam sits right on top where wind-driven rain gets in"  (150f)
+    CAM = { target: V(0, 2.2, 0), r: 20, el: 26, az0: 58, az1: 64, push: 0.92 };
+    gableDeck(null);
+    for (const side of [front, back]) { sheet({ quad: side(0, 0.42), mat: mk.iws(), base: DECK, t: 0.014 });
+      sheet({ quad: side(0.3, 0.7), mat: mk.syn(), base: DECK + 0.016, t: 0.012 }); sheet({ quad: side(0.63, 0.995), mat: mk.syn(), base: DECK + 0.03, t: 0.012 }); }
+    line(V(-Ls, Hs + DECK + 0.06, 0), V(Ls, Hs + DECK + 0.06, 0), 0xE7191F, 18, 18, true);
+    for (const x of [-3.5, 0, 3.5]) flow(V(x, Hs + 3, -4.5), V(x, Hs + 0.05, 0), V(0, 1, 0), 30 + (x + 3.5) * 3, 1e9, 2, '#2F9BE0', 40);
+    callout(V(2, Hs + 0.05, 0), 'Seam on the peak lets wind-driven rain in', 150, -190, 44, 1e9, true);
+  },
+
+  // ======== 01 Decking and Fascia scenes (2026-11-16). Event frames can be overridden with data.t = {key: frame} ========
+  // Specs from the Bartlett script: 7/16" OSB, long side across rafters, staggered end joints, 1/8" gap, nail 6" o.c. edges / 12" field;
+  // cut back to rafter centres; cricket required when the chimney is wider than 30", height = 1/4 width at 6:12;
+  // fascia: 45-degree scarf over a rafter tail, 45-degree miter at corners; sister: same depth, full length, adhesive + 16d every 12-16".
+
+  deckinstall() { // "Run sheets across the rafters with staggered end joints. Nail 6 on center at edges, 12 in the field, 1/8 gap" (~360f)
+    const t = T_({ rafters: 0, row1: 14, longside: 40, row2: 70, stagger: 110, gap: 165, edges: 215, field: 265 });
+    CAM = { target: DP(0, 3.6), r: 27, el: 34, az0: -8, az1: 4, push: 0.9 };
+    for (let x = -8; x <= 8; x += 2) rafter(x, 0, 8.2, t.rafters + (x + 8) * 0.8);
+    const G = 0.07;   // exaggerated 1/8" gap
+    const sh = (x0, x1, s0, s1, f) => sheet({ quad: dq(x0 + G / 2, x1 - G / 2, s0 + G / 2, s1 - G / 2), mat: mk.deck(), t: DECK, drop: [f, 20], dropDist: 2.2, texScale: 4 });
+    sh(-8, 0, 0, 4, t.row1); sh(0, 8, 0, 4, t.row1 + 12);
+    callout(DP(-4, 2, DECK), 'Long side across the rafters', -150, -230, t.longside, t.row2 + 30);
+    sh(-8, -4, 4, 8, t.row2); sh(-4, 4, 4, 8, t.row2 + 10); sh(4, 8, 4, 8, t.row2 + 20);
+    const up = DN.clone().multiplyScalar(DECK + 0.03);
+    oline([DP(0, 0).add(up), DP(0, 4).add(up)], '#FFD51E', 6, t.stagger, 14, true);
+    oline([DP(-4, 4).add(up), DP(-4, 8).add(up)], '#FFD51E', 6, t.stagger + 8, 14, true);
+    oline([DP(4, 4).add(up), DP(4, 8).add(up)], '#FFD51E', 6, t.stagger + 8, 14, true);
+    callout(DP(-4, 6.2, DECK), 'Staggered end joints', -170, -200, t.stagger + 10, t.gap + 10);
+    callout(DP(1.8, 4, DECK), '1/8" gap between sheets', 190, -210, t.gap, t.edges + 30);
+    // nails: 6" o.c. on the rafters under sheet ends (edges), 12" o.c. on the others (field)
+    const edgeX = new Set([-8, -4, 0, 4, 8]); let i = 0;
+    for (let x = -8; x <= 8; x += 2) { const e = edgeX.has(x), step = e ? 0.5 : 1.0, f0 = e ? t.edges : t.field;
+      for (let s = 0.25; s < 8; s += step, i++) spike(DP(x + (x === 8 ? -0.12 : x === -8 ? 0.12 : 0), s, DECK + 0.004), DN, f0 + s * 2.2); }
+    callout(DP(0, 1.3, DECK), '6" o.c. at edges', 170, -250, t.edges + 6);
+    callout(DP(-6, 2.4, DECK), '12" o.c. in the field', -150, -260, t.field + 6);
+  },
+
+  squareout() { // "Probe soft spots, find the damage edges, square the area out to the nearest rafters" (~330f)
+    const t = T_({ rot: 0, edges: 40, square: 110, oc: 190, thick: 260 });
+    CAM = { target: DP(0, 4), r: 22, el: 42, az0: -4, az1: 6, push: 0.9 };
+    for (let x = -8; x <= 8; x += 2) rafter(x, 0, 8.2, 0);
+    sheet({ quad: dq(-8, 8, 0, 8), mat: mk.deck(), t: DECK, texScale: 4 });
+    const up = DN.clone().multiplyScalar(DECK + 0.025);
+    for (let x = -8; x <= 8; x += 2) oline([DP(x, 0).add(up), DP(x, 8).add(up)], 'rgba(255,255,255,.55)', 3, 4 + (x + 8), 12, true);  // rafter chalk lines
+    // rot stays well inside the square-out box (rafter centers x = +-2, s 1.6-6.4) - the box must contain ALL of it (rule 21)
+    decal(-1.9, 2.1, 1.9, 5.9, TEX.rotpatch, t.rot, 26);   // square decal, so the patch maps 1:1 (visible rot ~x +-1.2, s 2.35-5.65)
+    const blob = [[-1.3, 2.4], [-0.5, 2.15], [0.6, 2.2], [1.4, 2.7], [1.35, 4.0], [1.45, 5.2], [0.7, 5.85], [-0.6, 5.85], [-1.45, 5.1], [-1.35, 3.7], [-1.3, 2.4]];
+    oline(blob.map(([x, s]) => DP(x, s).add(up)), '#E7191F', 5, t.edges, 34, true);
+    callout(DP(1.4, 5.4, DECK), 'Find the damage edges', 200, -190, t.edges + 8, t.square + 20, true);
+    oline([[-2, 1.6], [2, 1.6], [2, 6.4], [-2, 6.4], [-2, 1.6]].map(([x, s]) => DP(x, s).add(up)), '#1BBC9B', 8, t.square, 36, false);
+    callout(DP(2, 4, DECK), 'Square out to rafter centers', 210, -200, t.square + 20, t.oc + 10);
+    oline([DP(-2, 7.2).add(up), DP(0, 7.2).add(up)], '#FFD51E', 6, t.oc, 12, false);
+    callout(DP(-1, 7.2, DECK), '16" or 24" on center', -140, -170, t.oc + 6);
+    if (t.thick < 1e8) panel(['Minimum thickness', '3/8" plywood  |  7/16" OSB'], t.thick);
+  },
+
+  replace() { // "Cut the bad section back to rafter centers, pull old nails, fit new sheathing of the same thickness" (~360f)
+    const t = T_({ cut: 14, lift: 80, nails: 120, newp: 175, gap: 215, nail: 250, depth: 32 });
+    CAM = { target: DP(0, 3.8), r: 21, el: 40, az0: 14, az1: 22, push: 0.9 };
+    for (let x = -8; x <= 8; x += 2) rafter(x, 0, 8.2, 0);
+    const X0 = -2, X1 = 2, S0 = 1.6, S1 = 6.4;
+    // deck around the hole (4 pieces) + the rotten piece
+    for (const q of [dq(-8, X0, 0, 8), dq(X1, 8, 0, 8), dq(X0, X1, 0, S0), dq(X0, X1, S1, 8)]) sheet({ quad: q, mat: mk.deck(), t: DECK, texScale: 4 });
+    const bad = sheet({ quad: dq(X0, X1, S0, S1), mat: mat('bad', { map: TEX.rotdeck }), t: DECK, texScale: 4.8 });
+    const up = DN.clone().multiplyScalar(DECK + 0.025);
+    oline([[X0, S0], [X1, S0], [X1, S1], [X0, S1], [X0, S0]].map(([x, s]) => DP(x, s).add(up)), '#E7191F', 6, t.cut, 50, true);
+    callout(DP(X1, 4, DECK), 'Cut on the rafter centers', 200, -210, t.cut + 10, t.lift + 10);
+    if (t.depth < 1e8) panel(['Saw depth = deck thickness'], t.depth, t.depth + 90);
+    ticks.push(f => { const k = A.ease.inOutCubic(A.p(f, t.lift, 36)); bad.mesh.position.copy(DN.clone().multiplyScalar(k * 3.2)).add(V(k * 2.5, 0, 0));
+      bad.mat.opacity = 1 - A.p(f, t.lift + 22, 16); bad.mesh.visible = bad.mat.opacity > 0.02; });
+    const old = [];
+    for (const x of [X0 + 0.06, 0, X1 - 0.06]) for (let s = S0 + 0.5; s < S1; s += 1) old.push(spike(DP(x, s, 0.004), DN, -1, true));
+    ticks.push(f => { old.forEach((m, j) => { const k = A.ease.inCubic(A.p(f, t.nails + j * 2, 14)); m.position.copy(m.userData.p0).add(DN.clone().multiplyScalar(k * 2.5)); m.visible = k < 0.95; }); });
+    callout(DP(0, 4, 0), 'Pull the old nails', -190, -200, t.nails, t.newp + 10);
+    const G = 0.07;
+    sheet({ quad: dq(X0 + G / 2, X1 - G / 2, S0 + G / 2, S1 - G / 2), mat: mat('new', { map: TEX.newosb }), t: DECK, drop: [t.newp, 24], dropDist: 2.6, texScale: 4 });
+    callout(DP(X0, 2.6, DECK), 'Same thickness: 7/16" OSB', -180, -230, t.gap, t.nail + 20);   // rule 25: the spec, not the gap
+    let i = 0;
+    for (const x of [X0 + 0.12, 0, X1 - 0.12]) { const e = x !== 0, st = e ? 0.5 : 1;
+      for (let s = S0 + 0.25; s < S1; s += st, i++) spike(DP(x, s, DECK + 0.004), DN, t.nail + i * 1.4); }
+    callout(DP(X1, 5.5, DECK), 'Nail 6" edges, 12" field', 190, -200, t.nail + 14);
+  },
+
+  cricket() { // "A cricket sheds water around a chimney ... wider than 30 in ... two slopes and a ridge ... height 1/4 of width at 6:12" (~600f)
+    const t = T_({ water: 10, pool: 60, rule: 120, build: 200, deck: 270, split: 330, height: 400 });
+    CAM = { target: DP(0, 5.4, 0.6), r: 21, el: 34, az0: 152, az1: 138, push: 0.9 };
+    sheet({ quad: dq(-7, 7, 0, 9.5), mat: mk.shingle(), t: 0.05, texScale: 3 });
+    const W = 4, D = 2.4, C0 = 2.2, HT = 4.5;  // chimney width across the slope, depth, upslope wall at s = C0 + D
+    const wall = C0 + D;
+    const chim = new T3.Mesh(new T3.BoxGeometry(W, HT, D * Math.cos(DTH) - 0.04), [mk.brick(), mk.brick(), mat('cap', { color: 0x9A9A9A }), mk.brick(), mk.brick(), mk.brick()]);
+    chim.position.copy(DP(0, C0 + D / 2, 0)).add(V(0, HT / 2 - 0.6, 0)); scene.add(chim);
+    // water running down to the chimney and pooling
+    for (const x of [-1.2, 0, 1.2]) flow(DP(x, 9.2, 0.2), DP(x, wall + 0.1, 0.2), DN, t.water, t.build, 2);
+    const pool = sheet({ quad: dq(-W / 2, W / 2, wall, wall + 1.1), mat: mat('pool', { color: 0x2F9BE0, roughness: 0.15, metalness: 0.2 }), base: 0.055, t: 0.02, drop: [t.pool, 26], dropDist: 0.01 });
+    pool.hide = [t.build + 10, 20];
+    callout(DP(0, wall + 0.6, 0.1), 'Water pools behind the chimney and leaks', -260, -250, t.pool + 8, t.build, true);
+    oline([DP(-W / 2, wall, 0.12), DP(W / 2, wall, 0.12)], '#FFD51E', 7, t.rule, 14, false);
+    callout(DP(W / 2, wall, 0.1), 'Wider than 30": cricket required', 190, -240, t.rule + 6, t.build + 40);
+    // cricket: ridge from the chimney wall (height H) back up the slope; two sloped faces
+    const H = W / 4, L = 3.0;
+    const top = DP(0, wall, H), end = DP(0, wall + L, 0.05), lft = DP(-W / 2, wall, 0.05), rgt = DP(W / 2, wall, 0.05);
+    const ridge = beam(top.clone().lerp(end, 0.5), V(1, 0, 0), null, end.clone().sub(top), 0.13, 0.3, top.distanceTo(end), mk.lumber());
+    appear(ridge, t.build, V(0, 2, 0));
+    let j = 0; for (const s of [0.25, 0.5, 0.75]) for (const side of [lft, rgt]) {
+      const a = top.clone().lerp(end, s), b = side.clone().lerp(end, s);
+      const r = beam(a.clone().lerp(b, 0.5), b.clone().sub(a), null, null, a.distanceTo(b), 0.25, 0.12, mk.lumber()); appear(r, t.build + 16 + j++ * 5, V(0, 2, 0)); }
+    callout(top.clone().lerp(end, 0.4), 'Ridge board + 2x4 rafters', 220, -220, t.build + 14, t.deck + 20);
+    // deck sheets sit ON TOP of the framing (rule 21): lift them by the ridge-board half-depth (0.15) + sheet clearance
+    const onTop = q => q.map(p => p.clone().add(V(0, 0.17, 0)));
+    tri(onTop([lft, top, end]), mk.deck(), t.deck); tri(onTop([rgt, top, end]), mk.deck(), t.deck + 10);
+    for (const x of [-1.0, 1.0]) flow(DP(x * 0.7, 9.2, 0.25), DP(x * 2.9, wall - 0.4, 0.25), DN, t.split, 1e9, 3);
+    callout(DP(-1.4, wall + 0.9, 0.6), 'Two slopes and a ridge split the water', -230, -230, t.split + 6, t.height);
+    oline([DP(W / 2 + 0.2, wall, 0.05), DP(W / 2 + 0.2, wall, H)], '#FFD51E', 6, t.height, 12, false);
+    callout(DP(W / 2 + 0.2, wall, H * 0.6), 'Height = 1/4 of the width (6:12)', 200, -170, t.height + 6);
+  },
+
+  fascia() { // "Rotted fascia ... cut out the rotted board and replace it. 45-degree scarf over a rafter tail, miter corners at 45" (~450f)
+    const t = T_({ rot: 0, cut: 40, out: 90, newb: 140, scarf: 175, corner: 250, miter: 300 });
+    CAM = { target: V(0.5, -0.1, 0), target0: V(0.5, -0.1, 0), target1: V(5.4, -0.1, -0.4), tf0: t.corner - 20, tfd: 60, r: 12.5, el: 14, az0: 18, az1: 40, push: 0.9 };
+    const TH = 0.12, TOP = 0.05, HGT = 0.62;   // fascia thickness (exaggerated), top, height
+    for (let x = -6; x <= 4; x += 2) beam(V(x, -0.2, -1.6), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), 0.13, 0.46, 3.2, mk.lumber());   // front rafter tails
+    for (let z = -2; z >= -6; z -= 2) beam(V(4.4, -0.2, z), V(0, 0, 1), V(0, 1, 0), V(1, 0, 0), 0.13, 0.46, 3.2, mk.lumber());  // side tails
+    // soffit hint
+    const sof = new T3.Mesh(new T3.PlaneGeometry(12, 3.2), mat('sof', { color: 0xE9E7E1 })); sof.rotation.x = Math.PI / 2; sof.position.set(-0.4, -0.5, -1.6); scene.add(sof);
+    const board = (pts, m) => { const shp = new T3.Shape(pts.map(([x, z]) => new T3.Vector2(x, z)));
+      const g = new T3.ExtrudeGeometry(shp, { depth: HGT, bevelEnabled: false }); const ms = new T3.Mesh(g, m); ms.rotation.x = Math.PI / 2; ms.position.y = TOP; scene.add(ms); return ms; };
+    const c1 = -2, c2 = 2;  // scarfs land on rafter tails at x = -2 and x = 2
+    board([[-7, 0], [c1 + TH / 2, 0], [c1 - TH / 2, TH], [-7, TH]], mk.fasciaM());
+    const rotB = board([[c1 + TH / 2, 0], [c2 + TH / 2, 0], [c2 - TH / 2, TH], [c1 - TH / 2, TH]], mk.fasciaRot());
+    board([[c2 + TH / 2, 0], [6, 0], [6 + TH, TH], [c2 - TH / 2, TH]], mk.fasciaM());
+    board([[6, 0], [6 + TH, TH], [6 + TH, -7], [6, -7]], mk.fasciaM());   // side run, mitered at the corner
+    callout(V(0, -0.2, TH), 'Rotted fascia', -160, -230, t.rot + 6, t.out, true);
+    for (const c of [c1, c2]) oline([V(c + TH / 2, TOP + 0.02, 0), V(c - TH / 2, TOP + 0.02, TH), V(c - TH / 2, TOP - HGT, TH)], '#E7191F', 5, t.cut, 16, true);
+    callout(V(c2, TOP, TH), 'Cut back over a rafter tail', 180, -220, t.cut + 6, t.newb);
+    ticks.push(f => { const k = A.ease.inOutCubic(A.p(f, t.out, 30)); rotB.position.z = k * 2.6; rotB.position.y = TOP - k * 0.4;
+      rotB.material.opacity = 1 - A.p(f, t.out + 18, 12); rotB.visible = rotB.material.opacity > 0.02; });
+    const nb = board([[c1 + TH / 2, 0], [c2 + TH / 2, 0], [c2 - TH / 2, TH], [c1 - TH / 2, TH]], mk.fasciaNew());
+    ticks.push(f => { const k = A.ease.outCubic(A.p(f, t.newb, 28)); nb.position.z = (1 - k) * 2.6; nb.material.opacity = Math.min(1, k * 1.5); nb.visible = k > 0.01; });
+    callout(V(c1, TOP - 0.2, TH), '45° scarf over a rafter tail', -170, -240, t.scarf, t.corner + 20);
+    callout(V(6 + TH / 2, TOP - 0.25, TH / 2), '45° miter at the corner', 170, -230, t.miter);
+    oline([V(6, TOP + 0.03, 0), V(6 + TH, TOP + 0.03, TH)], '#FFD51E', 7, t.miter, 10, false);
+  },
+
+  sister() { // "Sistering: fasten a new full-size board alongside a damaged rafter ... full length ... adhesive and 16d nails" (~420f)
+    const t = T_({ crack: 6, glue: 70, board: 110, full: 150, nails: 210, short: 1e9 });
+    CAM = { target: V(0, 1.6, 0), r: 17, el: 16, az0: 22, az1: 30, push: 0.92 };
+    const P0 = V(-6, 0, 0), P1 = V(6, 3.0, 0), ax = P1.clone().sub(P0).normalize(), ny = V(-ax.y, ax.x, 0);
+    const len = P0.distanceTo(P1);
+    beam(V(-6.1, -0.35, 0), V(0, 0, 1), V(0, 1, 0), V(1, 0, 0), 4, 0.3, 0.5, mk.lumber());            // top plate
+    beam(V(6.15, 3.05, 0), V(0, 0, 1), V(0, 1, 0), V(1, 0, 0), 4, 0.9, 0.13, mk.lumber());            // ridge board
+    for (const z of [-1.33, 0, 1.33]) beam(P0.clone().lerp(P1, 0.5).add(V(0, 0, z)), ax, ny, V(0, 0, 1), len, 0.46, 0.13, mk.lumber());
+    const mid = P0.clone().lerp(P1, 0.47).add(V(0, 0, 0.07));
+    const crack = [-0.2, 0.15, -0.1, 0.2, -0.05].map((d, i) => mid.clone().add(ax.clone().multiplyScalar(-0.5 + i * 0.25)).add(ny.clone().multiplyScalar(d)));
+    oline(crack, '#E7191F', 6, t.crack, 14, false);
+    callout(mid, 'Cracked rafter', -150, -220, t.crack + 6, t.board, true);
+    const sideZ = 0.135, gl = [P0.clone().lerp(P1, 0.03), P1.clone().lerp(P0, 0.03)].map(p => p.add(V(0, 0, 0.07)));
+    oline(gl, '#FFD51E', 7, t.glue, 30, true);
+    callout(P0.clone().lerp(P1, 0.25).add(V(0, 0, 0.07)), 'Adhesive', -150, -200, t.glue + 6, t.board + 10);
+    const sl = t.short < 1e8 ? 0.55 : 1, sc = P0.clone().lerp(P1, t.short < 1e8 ? 0.47 : 0.5).add(V(0, 0, sideZ));
+    const sis = beam(sc, ax, ny, V(0, 0, 1), len * sl, 0.46, 0.13, mk.newLumber());
+    appear(sis, t.board, V(0, 0, 3.5));
+    callout(P0.clone().lerp(P1, 0.8).add(V(0, 0, sideZ + 0.07)), t.short < 1e8 ? '4 ft past the damage each way' : 'Same depth, full length: plate to ridge', 170, -220, t.full);
+    let i = 0;
+    for (let s = (1 - sl) / 2 + 0.06; s < 1 - (1 - sl) / 2 - 0.03; s += 1.15 / len, i++)
+      spike(P0.clone().lerp(P1, s).add(ny.clone().multiplyScalar(i % 2 ? 0.1 : -0.1)).add(V(0, 0, sideZ + 0.07)), V(0, 0, 1), t.nails + i * 3);
+    callout(P0.clone().lerp(P1, 0.3).add(V(0, 0, sideZ + 0.07)).add(ny.clone().multiplyScalar(-0.1)), '16d nails every 12–16"', -170, 200, t.nails + 10);
+  },
+
+  rafterup() { // "Add lumber alongside the original rafter, add blocking, or replace the tail" (~330f)
+    const t = T_({ bad: 4, sister: 60, block: 140, tail: 220, code: 1e9 });
+    CAM = { target: V(0.4, 1.4, 0), r: 19, el: 26, az0: 30, az1: 40, push: 0.92 };
+    const P0 = V(-6, 0, 0), P1 = V(6, 3.0, 0), ax = P1.clone().sub(P0).normalize(), ny = V(-ax.y, ax.x, 0), len = P0.distanceTo(P1);
+    beam(V(-5.6, -0.35, 0), V(0, 0, 1), V(0, 1, 0), V(1, 0, 0), 6, 0.3, 0.5, mk.lumber());
+    beam(V(6.15, 3.05, 0), V(0, 0, 1), V(0, 1, 0), V(1, 0, 0), 6, 0.9, 0.13, mk.lumber());
+    const rz = [-2.67, -1.33, 0, 1.33, 2.67];
+    for (const z of rz) beam(P0.clone().lerp(P1, 0.5).add(V(0, 0, z)), ax, ny, V(0, 0, 1), len, 0.46, 0.13, z === 0 ? mk.badLumber() : mk.lumber());
+    callout(P0.clone().lerp(P1, 0.55), 'Cracked, sagging or rotted', -160, -230, t.bad + 6, t.sister, true);
+    const s1 = beam(P0.clone().lerp(P1, 0.5).add(V(0, 0, 0.135)), ax, ny, V(0, 0, 1), len, 0.46, 0.13, mk.newLumber()); appear(s1, t.sister, V(0, 0, 3));
+    callout(P0.clone().lerp(P1, 0.7).add(V(0, 0, 0.2)), 'Add lumber alongside', 170, -220, t.sister + 10, t.block + 10);
+    let j = 0; for (const z of [-0.67 - 0.03, 0.67 + 0.1]) for (const s of [0.3, 0.7]) { const b = beam(P0.clone().lerp(P1, s).add(V(0, 0, z)), V(0, 0, 1), ny, ax, 1.15, 0.46, 0.13, mk.newLumber()); appear(b, t.block + j++ * 6, V(0, 2.5, 0)); }
+    callout(P0.clone().lerp(P1, 0.3).add(V(0, 0, 0.7)), 'Add blocking', -160, -220, t.block + 10, t.tail + 10);
+    // rafter tails past the plate; the tail at z = 1.33 is ROTTED, and "replace the tail" swaps THAT one
+    // (Decking Sales V2 3:23: the new tail went on a sound rafter)
+    const tailC = z => P0.clone().sub(ax.clone().multiplyScalar(0.95)).add(V(0, 0, z));
+    for (const z of rz) if (z !== 1.33) beam(tailC(z), ax, ny, V(0, 0, 1), 1.9, 0.46, 0.13, mk.lumber());
+    const oldT = beam(tailC(1.33), ax, ny, V(0, 0, 1), 1.9, 0.46, 0.13, mk.badLumber()), oT0 = oldT.position.clone();
+    ticks.push(f => { const k = A.ease.inCubic(A.p(f, t.tail - 4, 18)); oldT.position.copy(oT0).add(V(-2 * k, -1.5 * k, 0));
+      oldT.material.opacity = 1 - A.p(f, t.tail + 4, 10); oldT.visible = oldT.material.opacity > 0.02; });
+    if (ON(t.tail)) callout(tailC(1.33), 'Rotted tail', -150, 200, t.tail - 34, t.tail + 4, true);
+    const tl = beam(tailC(1.33), ax, ny, V(0, 0, 1), 1.9, 0.46, 0.13, mk.newLumber()); appear(tl, t.tail + 14, V(-2, 1.5, 0));
+    callout(P0.clone().lerp(P1, 0.02).add(V(0, 0, 1.33)), 'Or replace the tail', -150, -230, t.tail + 24);
+    if (t.code < 1e8) panel(['Must meet code span tables', 'or be engineered'], t.code);
+  },
+
+  buckle() { // "Ridging, buckling and nail pops trace back to the deck. Shingles show every defect underneath." (~300f)
+    const t = T_({ tight: 4, swell: 40, shingle: 120, pop: 170, label: 60 });
+    CAM = { target: V(0, 0.2, 0), r: 13, el: 22, az0: 24, az1: 32, push: 0.92 };
+    for (let x = -6; x <= 6; x += 2) beam(V(x, -0.3, 0), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), 0.13, 0.46, 6, mk.lumber());
+    const L = beam(V(-3, 0.0, 0), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), 6, 0.06, 6, mk.deck());
+    const R = beam(V(3, 0.0, 0), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), 6, 0.06, 6, mk.deck());
+    callout(V(0, 0.04, 1.5), 'Sheets butted tight', -170, -220, t.tight + 6, t.shingle, true);
+    const SL = beam(V(-3, 0.07, 0), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), 6, 0.06, 6, mk.shingle()), SR = beam(V(3, 0.07, 0), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), 6, 0.06, 6, mk.shingle());
+    appear(SL, t.shingle, V(0, 1.5, 0)); appear(SR, t.shingle + 6, V(0, 1.5, 0));
+    ticks.push(f => { const a = A.ease.inOutCubic(A.p(f, t.swell, 50)) * 0.075;
+      for (const [m, sgn, y] of [[L, 1, 0], [R, -1, 0], [SL, 1, 0.07], [SR, -1, 0.07]]) { m.rotation.z = sgn * a; m.position.y = y + Math.sin(a) * 3; } });
+    callout(V(0, 0.36, 2), 'Ridging and buckling', 170, -220, t.label + 40, t.pop + 10, true);
+    callout(V(0, 0.42, -0.5), 'Shingles show every defect', 170, -170, t.shingle + 30, 1e9);
+  },
+};
+// ---------- helpers for the decking / fascia scenes ----------
+function T_(def) { return Object.assign(def, (window.__data && window.__data.t) || {}); }
+const DTH = Math.atan(6 / 12), DZ0 = 4;
+const DE = V(1, 0, 0), DV = V(0, Math.sin(DTH), -Math.cos(DTH)), DN = new T3.Vector3().crossVectors(DE, DV).normalize();
+function DP(x, s, h = 0) { return V(x, s * Math.sin(DTH), DZ0 - s * Math.cos(DTH)).add(DN.clone().multiplyScalar(h)); }
+function dq(x0, x1, s0, s1) { return [DP(x0, s0), DP(x0, s1), DP(x1, s1), DP(x1, s0)]; }
+TEX.lumber = canvasTex((g, s, r) => { g.fillStyle = '#E2C690'; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 70; i++) { const y = r() * s; g.strokeStyle = `rgba(160,110,55,${0.12 + r() * 0.2})`; g.lineWidth = 1 + r() * 3; g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= s; x += 32) g.lineTo(x, y + Math.sin(x * 0.02 + i) * 4); g.stroke(); } });
+TEX.newlumber = canvasTex((g, s, r) => { g.fillStyle = '#EED6A4'; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 60; i++) { const y = r() * s; g.strokeStyle = `rgba(170,125,70,${0.1 + r() * 0.16})`; g.lineWidth = 1 + r() * 2.5; g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= s; x += 32) g.lineTo(x, y + Math.sin(x * 0.02 + i) * 4); g.stroke(); } });
+TEX.rot = canvasTex((g, s, r) => { g.clearRect(0, 0, s, s);
+  for (let i = 0; i < 90; i++) { const x = s * (0.5 + (r() - 0.5) * 0.55), y = s * (0.5 + (r() - 0.5) * 0.8), rr = 20 + r() * 70;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(55,38,22,${0.35 + r() * 0.3})`); gr.addColorStop(1, 'rgba(55,38,22,0)');
+    g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); } });
+// rot patch for decals: every blob (incl. radius) stays inside x 0.19-0.81, y 0.07-0.93, so it fades out before the edge (no clipping)
+TEX.rotpatch = canvasTex((g, s, r) => { g.clearRect(0, 0, s, s);
+  for (let i = 0; i < 90; i++) { const x = s * (0.5 + (r() - 0.5) * 0.36), y = s * (0.5 + (r() - 0.5) * 0.6), rr = s * (0.04 + r() * 0.09);
+    const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(55,38,22,${0.35 + r() * 0.3})`); gr.addColorStop(1, 'rgba(55,38,22,0)');
+    g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); } });
+TEX.rotdeck = canvasTex((g, s, r) => { g.drawImage(TEX.osbdeck.image, 0, 0); g.drawImage(TEX.rotpatch.image, 0, 0); g.drawImage(TEX.rotpatch.image, 0, 0); });  // rot fades out inside the cut lines (rule 21)
+TEX.newosb = canvasTex((g, s, r) => { g.fillStyle = '#E3CB9C'; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 520; i++) { const c = 175 + r() * 60; g.fillStyle = `rgba(${c},${c * 0.8},${c * 0.52},${0.25 + r() * 0.35})`;
+    g.save(); g.translate(r() * s, r() * s); g.rotate((r() - 0.5) * 0.9); g.fillRect(-18 - r() * 14, -4, 36 + r() * 28, 7 + r() * 4); g.restore(); } });
+TEX.brick = canvasTex((g, s, r) => { g.fillStyle = '#B9B3AA'; g.fillRect(0, 0, s, s);
+  for (let y = 0, row = 0; y < s; y += 32, row++) for (let x = (row % 2) * -32; x < s; x += 64) { const c = 120 + r() * 40;
+    g.fillStyle = `rgb(${c + 30},${c * 0.55},${c * 0.42})`; g.fillRect(x + 3, y + 3, 58, 26); } });
+TEX.fascia = canvasTex((g, s) => { g.fillStyle = '#F2F0EA'; g.fillRect(0, 0, s, s); });
+TEX.fasciarot = canvasTex((g, s, r) => { g.fillStyle = '#C9B48E'; g.fillRect(0, 0, s, s); g.drawImage(TEX.rot.image, 0, 0); g.drawImage(TEX.rot.image, 0, 0); });
+Object.assign(mk, {
+  lumber: () => mat('lum', { map: TEX.lumber }), newLumber: () => mat('nl', { map: TEX.newlumber }),
+  badLumber: () => mat('bl', { map: TEX.fasciarot }), brick: () => mat('br', { map: TEX.brick }),
+  fasciaM: () => mat('fa', { map: TEX.fascia }), fasciaNew: () => mat('fn', { map: TEX.newlumber }), fasciaRot: () => mat('fr', { map: TEX.fasciarot }),
+});
+// box of lumber centred at c with axes (ax: length-x of the box, ay, az); missing axes are completed at right angles
+function beam(c, ax, ay, az, sx, sy, sz, m) {
+  ax = ax ? ax.clone().normalize() : null; ay = ay ? ay.clone().normalize() : null; az = az ? az.clone().normalize() : null;
+  if (ax && az && !ay) ay = new T3.Vector3().crossVectors(az, ax).normalize();
+  if (ax && !az) { if (!ay) ay = Math.abs(ax.y) < 0.9 ? V(0, 1, 0) : V(1, 0, 0); ay = ay.clone().sub(ax.clone().multiplyScalar(ay.dot(ax))).normalize(); az = new T3.Vector3().crossVectors(ax, ay); }
+  if (!ax) ax = new T3.Vector3().crossVectors(ay, az).normalize();
+  if (new T3.Vector3().crossVectors(ax, ay).dot(az) < 0) az = az.clone().negate();   // keep the basis right-handed
+  const ms = new T3.Mesh(new T3.BoxGeometry(sx, sy, sz), m);
+  ms.quaternion.setFromRotationMatrix(new T3.Matrix4().makeBasis(ax, ay, az)); ms.position.copy(c); scene.add(ms); return ms;
+}
+function rafter(x, s0, s1, f0) { const b = beam(DP(x, (s0 + s1) / 2, -0.24), DE, DN, DV, 0.13, 0.46, s1 - s0, mk.lumber()); if (f0 > 0) appear(b, f0, DN.clone().multiplyScalar(-2)); return b; }
+function appear(ms, f0, off) { const p0 = ms.position.clone(); const mts = Array.isArray(ms.material) ? ms.material : [ms.material];
+  ticks.push(f => { const k = A.ease.outCubic(A.p(f, f0, 20)); ms.position.copy(p0).add(off.clone().multiplyScalar(1 - k)); mts.forEach(m => m.opacity = Math.min(1, k * 1.5)); ms.visible = k > 0.01; }); }
+function tri(pts, m, f0) { const g = new T3.BufferGeometry().setFromPoints(pts.map(p => p.clone().add(V(0, 0.02, 0))));
+  g.setAttribute('uv', new T3.Float32BufferAttribute([0, 0, 0.5, 1, 1, 0], 2)); g.computeVertexNormals(); const ms = new T3.Mesh(g, m); scene.add(ms); appear(ms, f0, V(0, 2, 0)); return ms; }
+function spike(p, n, f0, keep) {   // plain silver nail head (decking / framing nails, not cap nails)
+  const m = new T3.Mesh(new T3.CylinderGeometry(0.075, 0.075, 0.03, 16), mat('sp', { color: 0xC7CCD1, metalness: 0.75, roughness: 0.3 }));
+  m.position.copy(p).add(n.clone().multiplyScalar(0.012)); m.quaternion.setFromUnitVectors(V(0, 1, 0), n); m.userData.p0 = m.position.clone(); scene.add(m);
+  if (!keep) pops.push({ mesh: m, f0 }); return m; }
+function decal(x0, s0, x1, s1, tex, f0, dur) {
+  const m = mat('dec', { map: tex, depthWrite: false }); m.map = tex;
+  const o = sheet({ quad: dq(x0, x1, s0, s1), mat: m, base: DECK + 0.002, t: 0.001, texScale: Math.max(x1 - x0, s1 - s0) });
+  ticks.push(f => { m.opacity = A.ease.outCubic(A.p(f, f0, dur)); }); o.drop = null; return o; }
+// thick 2D lines drawn on the overlay from 3D points, revealed along their length
+const olines = [];
+function oline(pts, color, width, f0, dur, dashed, f1 = 1e9) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); el.setAttribute('fill', 'none'); el.setAttribute('stroke', color);
+  el.setAttribute('stroke-width', width); el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-linejoin', 'round');
+  if (dashed) el.setAttribute('stroke-dasharray', `${width * 3} ${width * 2.2}`);
+  const sh = el.cloneNode(); sh.setAttribute('stroke', 'rgba(0,0,0,.45)'); sh.setAttribute('stroke-width', width + 4);
+  document.getElementById('ov').prepend(sh); document.getElementById('ov').appendChild(el); olines.push({ el, sh, pts, f0, dur, f1 });
+}
+function updateOlines(f) {
+  cam.updateMatrixWorld();
+  for (const L of olines) { const k = A.ease.inOutCubic(A.p(f, L.f0, L.dur)), o = 1 - A.p(f, L.f1, 10);
+    const P = L.pts.map(project); const seg = []; let tot = 0; for (let i = 1; i < P.length; i++) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); seg.push(d); tot += d; }
+    let rem = tot * k; const out = [P[0]]; for (let i = 1; i < P.length && rem > 0; i++) { const d = seg[i - 1]; if (rem >= d) { out.push(P[i]); rem -= d; } else { const u = rem / d; out.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * u, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * u]); rem = 0; } }
+    const s = out.map(p => p.join(',')).join(' '); for (const e of [L.el, L.sh]) { e.setAttribute('points', s); e.setAttribute('opacity', k > 0 ? o : 0); } }
+}
+
+// ---------- drip edge / specialty cut scenes (02 Drip Edge and Specialty Cuts) ----------
+// Colours from the job footage: dark-brown painted drip edge, black painted W-valley metal (brand.json > materials).
+Object.assign(mk, {
+  drip: () => mat('drip', { color: 0x4E3F3A, roughness: 0.85, metalness: 0.05 }),
+  dripBad: () => mat('dripb', { color: 0x8E2A22, roughness: 0.62, metalness: 0.1 }),
+  vmetal: () => mat('vmet', { color: 0x1C1D20, roughness: 0.28, metalness: 0.45 }),
+});
+// thin sheet-metal ribbon: cross-section polyline pts, swept along dir for len
+function strip(pts, dir, len, m, parent) {
+  const D = dir.clone().normalize().multiplyScalar(len), pos = [];
+  for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], c = b.clone().add(D), d = a.clone().add(D);
+    for (const p of [a, b, c, a, c, d]) pos.push(p.x, p.y, p.z); }
+  const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  const ms = new T3.Mesh(g, m); (parent || scene).add(ms); return ms;
+}
+function quadMesh(pts, m) { return strip([pts[0], pts[1]], pts[3].clone().sub(pts[0]), pts[3].distanceTo(pts[0]), m); }
+// flat horizontal polygon [[x, z], ...] at height y
+function flat(poly, y, m, parent) {
+  const shp = new T3.Shape(poly.map(([x, z]) => new T3.Vector2(x, -z)));
+  const ms = new T3.Mesh(new T3.ShapeGeometry(shp), m); ms.rotation.x = -Math.PI / 2; ms.position.y = y; (parent || scene).add(ms); return ms;
+}
+// fade/slide in at f0 (from off), optional fade out at f1; f0 < 0 = there from the start
+function show(ms, f0, off, f1 = 1e9) {
+  const p0 = ms.position.clone(), mts = Array.isArray(ms.material) ? ms.material : [ms.material];
+  ticks.push(f => { const ki = A.ease.outCubic(A.p(f, f0, 20)), ko = 1 - A.p(f, f1, 14);
+    ms.position.copy(p0).add(off.clone().multiplyScalar(1 - ki)); mts.forEach(m => m.opacity = Math.min(1, ki * 1.5) * ko); ms.visible = ki * ko > 0.01; });
+  return ms;
+}
+const ON = f => f < 1e8;   // event switched on
+const DH = DECK + 0.006;   // drip edge flange height above the deck plane
+
+Object.assign(SCENES, {
+  dripedge() { // "L-shaped metal at eaves and rakes ... water drips off ... rake keeps wind-driven rain out ... eave under, rake over the underlayment ... lap 2 in, nail every 12 in"
+    const t = T_({ eave: 4, second: 1e9, rake: 40, water: 90, wind: 200, under: 420, over: 500, lap: 560, nails: 600 });
+    const X1 = 2.2, FL = 0.32, SL = 6;     // gable (rake) end at x = X1; flange width; slope length shown
+    CAM = { target: DP(X1 - 2.0, 1.6, -0.4), r: 15, el: 22, az0: 38, az1: 48, push: 0.9 };
+    sheet({ quad: dq(-7, X1, 0, SL), mat: mk.deck(), t: DECK, texScale: 4 });
+    beam(V((X1 - 7) / 2, -0.33, DZ0 - 0.07), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), X1 + 7, 0.62, 0.12, mk.fasciaM());   // fascia
+    beam(DP(X1 - 0.06, SL / 2, -0.33), DV, DN, DE, SL, 0.62, 0.12, mk.fasciaM());                                   // rake board
+    // eave drip edge: flange up the deck, face down the fascia, kick out at the bottom
+    const eaveProf = x => [DP(x, FL, DH), DP(x, 0, DH), V(x, -0.30, DZ0 + 0.035), V(x, -0.38, DZ0 + 0.13)];
+    const e1 = strip(eaveProf(-1.6), DE, X1 + 0.1 + 1.6, mk.drip()); show(e1, t.eave, V(0, 1.2, 0.6));
+    callout(V(0.2, -0.2, DZ0 + 0.06), 'Drip edge: L-shaped metal', 120, -260, t.eave + 8, t.water + 6);
+    // rake drip edge: flange on the roof, face down the rake board, kick out; sits on top of the underlayment
+    const HR = DECK + 0.03, rakeProf = s => [DP(X1 - FL, s, HR), DP(X1, s, HR), DP(X1 + 0.035, s, HR - 0.32), DP(X1 + 0.13, s, HR - 0.4)];
+    const rk = strip(rakeProf(0), DV, SL, mk.drip());
+    const rp0 = rk.position.clone();
+    ticks.push(f => { const k1 = A.ease.outCubic(A.p(f, t.rake, 20)), kl = A.ease.inOutCubic(A.p(f, t.under - 4, 16)), k2 = A.ease.outCubic(A.p(f, t.over, 22));
+      const lift = (1 - k1) * 2 + kl * (1 - k2) * 2.4; rk.position.copy(rp0).add(DN.clone().multiplyScalar(lift));
+      rk.material.opacity = Math.min(1, k1 * 1.5) * (1 - kl * (1 - k2) * 0.9); rk.visible = rk.material.opacity > 0.02; });
+    callout(DP(X1 + 0.05, 3.2, HR - 0.2), 'Rake', 170, -150, t.rake + 8, t.wind);
+    callout(V(-3.4, -0.25, DZ0 + 0.06), 'Eave', -80, -200, t.rake + 14, t.water + 6);
+    // water runs down the deck, over the metal and drips off the kick
+    for (const x of [-3.2, -1.0]) { flow(DP(x, SL - 0.3, 0.12), DP(x, 0.05, 0.12), DN, t.water, t.under, 3);
+      flow(V(x, -0.42, DZ0 + 0.16), V(x, -1.9, DZ0 + 0.16), V(0, 0, 1), t.water + 20, t.under, 2); }
+    callout(V(-1.0, -1.1, DZ0 + 0.16), 'Drips off, clear of the fascia', 200, 40, t.water + 26, t.wind + 40);
+    // wind-driven rain blowing at the rake: the metal on top stops it getting under the edge
+    for (const s of [1.6, 3.2]) flow(DP(X1 + 2.6, s, 0.3), DP(X1 + 0.2, s, 0.0), DE.clone().negate(), t.wind, t.under, 2, '#FFFFFF', 40);
+    callout(DP(X1 + 0.06, 2.4, HR - 0.15), 'Metal on top keeps wind-driven rain out', 180, -190, t.wind + 10, t.under);
+    // underlayment rolls over the eave flange (rake lifted out of the way, then set back on top)
+    sheet({ quad: dq(-7, X1, 0.02, SL), mat: mk.syn(), base: DECK + 0.016, t: 0.01, roll: [t.under + 8, 40] });
+    callout(DP(-2.4, 0.15, DECK + 0.03), 'Eave: under the underlayment', -230, 200, t.under + 30, t.lap);
+    callout(DP(X1 - FL / 2, 4.2, HR), 'Rake: over the underlayment', 160, -200, t.over + 16, t.lap + 10);
+    // rule 22: the eave metal runs the WHOLE eave - a second piece (well over the 2 ft minimum) carries it to the
+    // far end, lapping the first 2 in. "second" brings it in early (Drip Edge Production notes 0:19 / 0:36).
+    const e2t = Math.min(t.second, t.lap);
+    if (ON(e2t)) {   // next eave piece laps the first by 2 in (face shown; flange is under the underlayment)
+      const e2 = strip(eaveProf(-7).map(p => p.clone().add(V(0, 0.004, 0.012))), DE, 7 - 1.6 + 2 / 12, mk.drip());
+      show(e2, e2t, V(-3, 0, 0));
+      if (e2t >= 0) {   // lap marker + callout only when the piece arrives on screen (not when it's already there)
+        const lapEnd = ON(t.lap) ? 1e9 : Math.min(t.water + 6, t.under);
+        oline([V(-1.6, -0.47, DZ0 + 0.16), V(-1.6 + 2 / 12, -0.47, DZ0 + 0.16)], '#FFD51E', 8, e2t + 18, 10, false, lapEnd);
+        callout(V(-1.52, -0.47, DZ0 + 0.16), 'Lap 2"', -140, 150, e2t + 20, lapEnd);
+      }
+      if (ON(t.second)) callout(V(-4.2, -0.3, DZ0 + 0.1), 'Next piece to the far end - 24" min', -150, -230, t.second + 16, Math.min(t.water + 6, t.under));
+    }
+    if (ON(t.nails)) {   // nails every 12 in through the rake flange
+      let i = 0; for (let s = 0.5; s < SL; s += 1, i++) spike(DP(X1 - FL * 0.55, s, HR + 0.004), DN, t.nails + i * 4);
+      callout(DP(X1 - FL * 0.55, 3.5, HR), 'Nail every 12"', -190, -190, t.nails + 14);
+    }
+  },
+
+  valleymetal() { // "pre-bent liner for an open valley, 24 in min ... most water ... narrow/thin leaks or corrodes ... centered over IWS ... 26 ga galvanized ... fasten outer edges, never nail the center, lap upper pieces 6 in"
+    const t = T_({ iws: -100, metal: 10, width: 30, water: 1e9, thin: 1e9, center: 1e9, gauge: 1e9, nails: 1e9, nocenter: 1e9, lap: 1e9 });
+    const s = 7 / 12, S = 6, Y = S * s, W = 1.0, WI = 1.5, VL = Math.hypot(S, Y, S);
+    CAM = { target: V(-2.4, 1.3, -2.4), r: 24, el: 36, az0: 40, az1: 50, push: 0.9 };
+    const up = V(0, 1, 0), L = (u, lift = 0) => V(-S * u, Y * u + lift, -S * u);
+    const PA = [V(0, 0, 0), V(0, 0, S), V(-S, Y, S), V(-S, Y, -S)], PBq = [V(0, 0, 0), V(S, 0, 0), V(S, Y, -S), V(-S, Y, -S)];
+    sheet({ quad: PA, mat: mk.deck(), t: DECK, up }); sheet({ quad: PBq, mat: mk.deck(), t: DECK, up });
+    const rollI = t.iws < 0 ? null : [t.iws, 36];
+    sheet({ quad: [V(0, 0, 0), V(0, 0, WI), V(-S, Y, -S + WI), V(-S, Y, -S)], mat: mk.iws(), base: DECK, t: 0.014, roll: rollI });
+    sheet({ quad: [V(0, 0, 0), V(WI, 0, 0), V(-S + WI, Y, -S), V(-S, Y, -S)], mat: mk.iws(), base: DECK, t: 0.014, roll: rollI });
+    if (t.iws >= 0) callout(L(0.75, DECK + 0.02).add(V(0, 0, WI * 0.8)), 'Ice & water shield first', -240, -150, t.iws + 20, t.metal + 30);
+    // W-metal: 12 in each side of the centre, raised rib on the valley line. Lower piece, then an upper piece lapping it 6 in.
+    const lap6 = 0.5 / VL, uSplit = 0.55;
+    const piece = (u0, u1, base, f0) => {
+      const a = sheet({ quad: [L(u0), L(u0).add(V(0, 0, W)), L(u1).add(V(0, 0, W)), L(u1)], mat: mk.vmetal(), base, t: 0.008, up, drop: [f0, 20], dropDist: 1.6 });
+      const b = sheet({ quad: [L(u0), L(u0).add(V(W, 0, 0)), L(u1).add(V(W, 0, 0)), L(u1)], mat: mk.vmetal(), base, t: 0.008, up, drop: [f0, 20], dropDist: 1.6 });
+      const top = u => L(u, base + 0.14), sa = u => L(u, base + 0.01).add(V(0, 0, 0.07)), sb = u => L(u, base + 0.01).add(V(0.07, 0, 0));
+      for (const side of [sa, sb]) show(quadMesh([side(u0), top(u0), top(u1), side(u1)], mk.vmetal()), f0, V(0, 1.6, 0));
+      return [a, b];
+    };
+    piece(0, uSplit, DECK + 0.016, t.metal);
+    piece(uSplit - lap6, 1, DECK + 0.03, ON(t.lap) ? t.lap : t.metal);
+    if (t.metal >= 0) callout(L(0.3, DECK + 0.15), 'Pre-bent valley metal', -230, -190, t.metal + 14, Math.min(t.width + 4, t.center, t.nails));
+    if (ON(t.width)) {
+      const u = 0.33; oline([L(u, DECK + 0.05).add(V(0, 0, W)), L(u, DECK + 0.2), L(u, DECK + 0.05).add(V(W, 0, 0))], '#FFD51E', 7, t.width + 6, 16, false);
+      callout(L(u, DECK + 0.05).add(V(W, 0, 0)), '24" wide minimum', 190, 120, t.width + 20, t.water + 10);
+    }
+    if (ON(t.water)) {
+      for (const d of [0, 0.5]) flow(L(0.97, DECK + 0.1).add(V(d, 0, d ? 0 : 0.5)), L(0.04, DECK + 0.1).add(V(d * 0.2, 0, d ? 0 : 0.1)), up, t.water + d * 20, t.thin, 3);
+      for (const p of [[V(-S + 0.4, Y * 0.95, 3), L(0.5, 0).add(V(0, 0, 0.6))], [V(3, Y * 0.95, -S + 0.4), L(0.5, 0).add(V(0.6, 0, 0))]])
+        flow(p[0].clone().setY(-s * Math.min(p[0].x, p[0].z) + DECK + 0.1), p[1].clone().setY(p[1].y + DECK + 0.1), up, t.water + 10, t.thin, 3);
+      callout(L(0.62, DECK + 0.2), 'Valleys carry the most water', -240, -170, t.water + 12, t.thin);
+    }
+    if (ON(t.thin)) callout(L(0.45, DECK + 0.1).add(V(W, 0, 0)), 'Narrow or thin metal leaks or corrodes', 200, -170, t.thin + 4, 1e9, true);
+    if (ON(t.center)) {
+      oline([L(0.02, DECK + 0.2), L(0.98, DECK + 0.2)], '#FFD51E', 6, t.center, 20, true);
+      callout(L(0.7, DECK + 0.2), 'Centered over the ice & water shield', -250, -160, t.center + 12, t.gauge + 6);
+    }
+    if (ON(t.gauge)) panel(['26 ga galvanized steel', 'code minimum'], t.gauge);
+    if (ON(t.nails)) {
+      let i = 0; for (let u = 0.08; u < 0.97; u += 1 / VL, i++) for (const off of [V(0, 0, W - 0.08), V(W - 0.08, 0, 0)])
+        spike(L(u, (u > uSplit - lap6 ? DECK + 0.04 : DECK + 0.026)).add(off), up, t.nails + i * 3);
+      callout(L(0.4, DECK + 0.03).add(V(W - 0.08, 0, 0)), 'Fasten the outer edges only', 200, 140, t.nails + 12, t.lap);
+    }
+    if (ON(t.nocenter)) {
+      const c = L(0.28, DECK + 0.16), d = 0.25, ud = V(-1, s, -1).normalize().multiplyScalar(d), ac = V(1, 0, -1).normalize().multiplyScalar(d);
+      oline([c.clone().sub(ud).sub(ac), c.clone().add(ud).add(ac)], '#E7191F', 9, t.nocenter, 8, false);
+      oline([c.clone().sub(ud).add(ac), c.clone().add(ud).sub(ac)], '#E7191F', 9, t.nocenter + 5, 8, false);
+      callout(c, 'Never nail the center', -230, -170, t.nocenter + 8, t.lap + 30, true);
+    }
+    if (ON(t.lap)) callout(L(uSplit - lap6 / 2, DECK + 0.2), 'Upper piece laps 6" min.', -230, -190, t.lap + 18);
+  },
+
+  tworule() { // "No drip edge piece shorter than 2 ft ... short pieces lack nailing surface, work loose, leave gaps ... split the remaining space between the last two pieces"
+    const t = T_({ run: 4, short: 30, loose: 110, measure: 300, split: 400 });
+    const X0 = -4, XE = 7, LAP = 2 / 12, FL = 0.32;
+    CAM = { target: V(0.9, -0.2, DZ0), r: 15.5, el: 16, az0: 6, az1: 12, push: 0.9 };
+    sheet({ quad: dq(-9, XE, 0, 4), mat: mk.deck(), t: DECK, texScale: 4 });
+    beam(V((XE - 9) / 2, -0.33, DZ0 - 0.07), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), XE + 9, 0.62, 0.12, mk.fasciaM());
+    const prof = (x, k = 0) => [DP(x, FL, DH + k * 0.004), DP(x, 0, DH + k * 0.004), V(x, -0.30, DZ0 + 0.035 + k * 0.012), V(x, -0.38, DZ0 + 0.13 + k * 0.012)];
+    const pc = (x0, x1, k, m) => strip(prof(x0, k), DE, x1 - x0, m);
+    show(pc(-9, X0 + LAP, 0, mk.drip()), -100, V(0, 0, 0));                    // run already installed up to here
+    // the wrong way: a full 10 ft stick, then a short scrap at the end
+    const bad1 = show(pc(X0, X0 + 10, 1, mk.drip()), t.run, V(-2, 0, 0), t.split);
+    const scrap = pc(X0 + 10 - LAP, XE, 2, mk.dripBad()), sp0 = scrap.position.clone();
+    ticks.push(f => { const ki = A.ease.outCubic(A.p(f, t.short, 20)), ko = 1 - A.p(f, t.split, 14);
+      const w = A.p(f, t.loose, 10) * (1 - A.p(f, t.split - 10, 10)) * Math.sin(f * 0.5) * 0.05;   // works loose
+      scrap.position.copy(sp0).add(V(1.5 * (1 - ki), w, Math.abs(w) * 1.5)); scrap.material.opacity = Math.min(1, ki * 1.5) * ko; scrap.visible = ki * ko > 0.01; });
+    callout(V(X0 + 10.4, -0.2, DZ0 + 0.06), 'Under 2 ft', 160, -190, t.short + 12, t.loose, true);
+    callout(V(X0 + 10.4, -0.2, DZ0 + 0.06), 'No nailing surface: works loose, leaves gaps', 140, -190, t.loose + 4, t.split, true);
+    if (ON(t.measure)) {
+      oline([V(X0, -0.62, DZ0 + 0.2), V(XE, -0.62, DZ0 + 0.2)], '#FFD51E', 6, t.measure, 24, false);
+      callout(V((X0 + XE) / 2, -0.62, DZ0 + 0.2), 'Measure what\'s left: 11 ft', -170, 170, t.measure + 12, t.split + 20);
+    }
+    // the right way: split the remaining space so both end pieces are well over 2 ft
+    const mid = (X0 + XE) / 2;
+    show(pc(X0, mid + LAP / 2, 1, mk.drip()), t.split + 14, V(0, 1.4, 0.4));
+    show(pc(mid - LAP / 2, XE, 2, mk.drip()), t.split + 26, V(0, 1.4, 0.4));
+    callout(V((X0 + mid) / 2, -0.25, DZ0 + 0.08), '5½ ft', -150, 160, t.split + 36);
+    callout(V((mid + XE) / 2, -0.25, DZ0 + 0.08), '5½ ft', 150, 160, t.split + 42);
+    callout(V(mid, 0.02, DZ0 + 0.08), 'Both end pieces at least 2 ft', 120, -200, t.split + 50);
+  },
+
+  corners() { // "A butt joint leaves an open seam ... a folded corner has no gap ... notch the flange and fold one continuous piece around the corner ... nail near the bend"
+    const t = T_({ butt: 4, straight: 150, notch: 260, fold: 320, nails: 420 });
+    const w = 0.36, H = 0.36, FZ = 0.012, Y0 = 0.006;   // flange width, face height, face offset, flange height
+    CAM = { target: V(-0.5, -0.12, -0.5), r: 7.2, el: 26, az0: 36, az1: 52, push: 0.9 };
+    beam(V(-3, -0.03, -3), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), 6, 0.06, 6, mk.deck());
+    beam(V(-3, -0.4, -0.06), V(1, 0, 0), V(0, 1, 0), V(0, 0, 1), 6, 0.7, 0.12, mk.fasciaM());
+    beam(V(-0.06, -0.4, -3), V(0, 0, -1), V(0, 1, 0), V(1, 0, 0), 6, 0.7, 0.12, mk.fasciaM());
+    const face = (x0, x1, m, parent) => strip([V(x0, Y0, FZ), V(x0, -H, FZ)], DE, x1 - x0, m, parent);
+    // butt joint: two square-cut pieces that leave the corner open
+    const g0 = 0.3;
+    const bA = [face(-5, -g0, mk.drip()), flat([[-5, FZ], [-g0, FZ], [-g0, -w], [-5, -w]], Y0, mk.drip())];
+    const gB = new T3.Group(); gB.rotation.y = Math.PI / 2; scene.add(gB);
+    const bB = [face(g0, 4, mk.drip(), gB), flat([[g0, FZ], [4, FZ], [4, -w], [g0, -w]], Y0, mk.drip(), gB)];
+    for (const ms of [...bA, ...bB]) show(ms, t.butt, V(0, 0.8, 0), t.straight);
+    callout(V(0, -0.1, 0.05), 'Butt joint: open seam', 170, -190, t.butt + 14, t.straight, true);
+    flow(V(1.6, -0.05, 1.6), V(0.08, -0.05, 0.08), V(0, 1, 0), t.butt + 30, t.straight, 2, '#FFFFFF', 40);
+    // one continuous piece, run straight past the corner, then notched and folded
+    // rule 23 (Drip Edge Sales V2, 2:00): the fold hinge sits ON the face line at the corner (FZ, FZ), so the face
+    // stays one unbroken piece through the bend - no seam or gap opens while it folds or after.
+    const h1 = [face(-5, FZ, mk.drip()), flat([[-5, FZ], [FZ, FZ], [-w, -w], [-5, -w]], Y0, mk.drip())];
+    const g2 = new T3.Group(); g2.position.set(FZ, 0, FZ); scene.add(g2);
+    const h2 = [strip([V(0, Y0, 0), V(0, -H, 0)], DE, 4 - FZ, mk.drip(), g2),
+                flat([[0, 0], [4 - FZ, 0], [4 - FZ, -w - FZ], [w - FZ, -w - FZ]], Y0, mk.drip(), g2)];
+    const tri = flat([[FZ, FZ], [w, -w], [-w, -w]], Y0 + 0.001, mk.drip());
+    for (const ms of [...h1, ...h2]) show(ms, t.straight + 10, V(0, 0.8, 0));
+    show(tri, t.straight + 10, V(0, 0.8, 0), t.notch + 24);
+    ticks.push(f => { tri.position.y = Y0 + 0.001 + A.ease.inCubic(A.p(f, t.notch + 22, 16)) * 0.5;
+      g2.rotation.y = A.ease.inOutCubic(A.p(f, t.fold, 40)) * Math.PI / 2; });
+    callout(V(1.2, -0.15, FZ), 'One continuous piece', 160, -180, t.straight + 24, t.notch);
+    oline([V(0, Y0 + 0.01, FZ), V(w, Y0 + 0.01, -w), V(-w, Y0 + 0.01, -w), V(0, Y0 + 0.01, FZ)], '#FFD51E', 6, t.notch, 18, false, t.notch + 40);
+    callout(V(0, Y0, -w * 0.6), 'V-notch the flange', -190, -180, t.notch + 10, t.fold + 20);
+    callout(V(0, -0.15, 0.03), 'Fold the face around: no gap', 170, -170, t.fold + 40);
+    if (ON(t.nails)) {
+      let i = 0; for (const p of [V(-0.45, Y0, -w * 0.5), V(-w * 0.5, Y0, -0.45), V(-1.45, Y0, -w * 0.5), V(-w * 0.5, Y0, -1.45), V(-2.45, Y0, -w * 0.5), V(-w * 0.5, Y0, -2.45)])
+        spike(p, V(0, 1, 0), t.nails + i++ * 5);
+      callout(V(-0.45, Y0, -w * 0.5), 'Nail near the bend, then every 12"', -200, -150, t.nails + 12);
+    }
+  },
+
+  peak() { // "Two rake drip edges meet at the top of a gable ... an open gap lets water and wind behind ... cut both to the
+           //  pitch angle, one lapping the other 2 in ... drill 1/8 in, sealant between the laps, rivet" (white metal like the peak footage)
+    const t = T_({ gap: 4, cut: 1e9, lap: 1e9, seal: 1e9, drill: 1e9, rivet: 1e9 });
+    const W = 3.4, H = W / 2, FL = 0.34, FD = 0.3, ZF = 0.02, LAP = 2 / 12 * 1.6;   // 6:12 gable; lap shown a touch wide to read
+    const P = V(0, H, 0), white = () => mat('pw', { color: 0xEDEDE8, roughness: 0.55, metalness: 0.1 });
+    CAM = { target: V(0, H - 0.3, 0), r: 5.2, el: 16, az0: -22, az1: -12, push: 0.92 };
+    const fan = (pts, m) => { const pos = []; for (let i = 1; i < pts.length - 1; i++) for (const q of [pts[0], pts[i], pts[i + 1]]) pos.push(q.x, q.y, q.z);
+      const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+      const ms = new T3.Mesh(g, m); scene.add(ms); return ms; };
+    // gable wall, rake boards, roof (underlayment) running back from both rakes
+    fan([V(-W, -1.4, -0.16), V(W, -1.4, -0.16), V(W, 0, -0.16), V(0, H, -0.16), V(-W, 0, -0.16)], mat('gw', { color: 0x76838D, roughness: 0.9 }));
+    for (const s of [-1, 1]) {
+      const A = V(s * W, 0, 0), u = P.clone().sub(A).normalize(), pd = V(s * u.y, -s * u.x, 0).multiplyScalar(s < 0 ? -1 : 1);
+      const pdn = pd.y > 0 ? pd.negate() : pd;
+      // rake board (fascia): runs up under the rake line and is MITRED plumb at the peak (x = 0) where it meets the
+      // other side - never past the peak or up through the roof (rule 23, Drip Edge Sales V2 2:47)
+      const at0 = (B) => B.clone().add(u.clone().multiplyScalar(-B.x / u.x));
+      const T0 = A.clone().sub(u.clone().multiplyScalar(0.15)).add(pdn.clone().multiplyScalar(0.02)), B0 = T0.clone().add(pdn.clone().multiplyScalar(0.62));
+      const rbS = new T3.Shape([T0, at0(T0), at0(B0), B0].map(q => new T3.Vector2(q.x, q.y)));
+      const rbM = new T3.Mesh(new T3.ExtrudeGeometry(rbS, { depth: 0.12, bevelEnabled: false }), mat('rb', { color: 0xB9BEC2 }));
+      rbM.position.z = -0.14; scene.add(rbM);
+      sheet({ quad: [A.clone(), P.clone(), P.clone().add(V(0, 0, -6)), A.clone().add(V(0, 0, -6))], mat: mk.syn(), t: 0.04, up: V(-s * H, W, 0).normalize() });
+    }
+    // one rake piece: face (down from the rake line) + flange (back over the roof), plumb-cut end at x = endX
+    const piece = (s, endX, z, m) => {
+      const A = V(s * (W + 0.05), -0.025, 0), u = P.clone().sub(V(s * W, 0, 0)).normalize();
+      let pd = V(u.y, -u.x, 0); if (pd.y > 0) pd.negate();
+      const at = (B, x) => B.clone().add(u.clone().multiplyScalar((x - B.x) / u.x));
+      const B0 = A.clone().add(pd.clone().multiplyScalar(FD)), Pe = at(A, endX), Be = at(B0, endX), zz = V(0, 0, ZF + z);
+      const face = fan([A, Pe, Be, B0].map(q => q.clone().add(zz)), m);
+      const lift = V(-s * H, W, 0).normalize().multiplyScalar(0.05 + z);
+      const flange = fan([A, Pe, Pe.clone().add(V(0, 0, -FL)), A.clone().add(V(0, 0, -FL))].map(q => q.clone().add(lift)), m.clone());
+      return [face, flange];
+    };
+    // 1) the problem: both pieces stop short - open gap at the peak
+    for (const s of [-1, 1]) for (const ms of piece(s, s * 0.32, 0, white())) show(ms, t.gap - 30, V(0, 0, 0), t.cut);
+    callout(V(0, H - 0.18, 0.05), 'Open gap: water and wind get behind', 170, -200, t.gap + 6, t.cut, true);
+    flow(V(0, H + 1.6, -2.2), V(0, H - 0.1, 0.1), V(0, 0, 1), t.gap + 18, t.cut, 2);
+    flow(V(-1.2, H + 0.9, -1.8), V(-0.15, H - 0.05, 0.1), V(0, 0, 1), t.gap + 30, t.cut, 2, '#FFFFFF', 40);
+    // 2) the fix: first piece cut plumb at the peak, second cut to the pitch angle and lapped over it
+    for (const ms of piece(-1, 0, 0, white())) show(ms, ON(t.cut) ? t.cut : -100, V(-0.8, -0.4, 0));
+    for (const ms of piece(1, -LAP, 0.018, white())) show(ms, ON(t.lap) ? t.lap : (ON(t.cut) ? t.cut + 8 : -100), V(0.8, -0.4, 0));
+    if (ON(t.cut)) callout(V(-0.06, H - 0.2, 0.06), 'Cut both to the pitch angle', -220, -170, t.cut + 10, ON(t.lap) ? t.lap + 4 : 1e9);
+    if (ON(t.lap)) {
+      oline([V(-LAP, H - LAP * 0.5 + 0.02, ZF + 0.03), V(-LAP, H - LAP * 0.5 - FD * 1.1, ZF + 0.03)], '#FFD51E', 6, t.lap + 18, 10, false, ON(t.seal) ? t.seal : 1e9);
+      callout(V(-LAP, H - 0.25, 0.06), 'One piece laps the other 2"', -230, -160, t.lap + 22, ON(t.seal) ? t.seal : 1e9);
+    }
+    if (ON(t.seal)) {
+      oline([V(-LAP + 0.01, H - LAP * 0.5 + 0.01, ZF + 0.035), V(-LAP + 0.01, H - LAP * 0.5 - FD * 1.05, ZF + 0.035)], '#F4F4F0', 10, t.seal, 14, false);
+      callout(V(-LAP, H - 0.3, 0.06), 'Sealant between the laps', -230, -150, t.seal + 10);
+    }
+    const holes = [V(-0.06, H - 0.13, ZF + 0.04), V(-0.06, H - 0.27, ZF + 0.04)];
+    if (ON(t.drill)) {
+      holes.forEach((h, i) => { const d = new T3.Mesh(new T3.CircleGeometry(0.022, 20), mat('dh', { color: 0x222222 })); d.position.copy(h).add(V(0, 0, 0.002));
+        scene.add(d); show(d, t.drill + i * 10, V(0, 0, 0)); });
+      callout(holes[0], 'Drill 1/8" through both layers', 180, -180, t.drill + 6, ON(t.rivet) ? t.rivet + 4 : 1e9);
+    }
+    if (ON(t.rivet)) {
+      holes.forEach((h, i) => { const r = new T3.Mesh(new T3.CylinderGeometry(0.045, 0.045, 0.02, 20), mat('rv', { color: 0xE2E2DC, metalness: 0.5, roughness: 0.35 }));
+        r.rotation.x = Math.PI / 2; r.position.copy(h).add(V(0, 0, 0.01)); scene.add(r); pops.push({ mesh: r, f0: t.rivet + i * 8 }); });
+      callout(holes[1], 'Color-matched 1/8" pop rivet - no wood behind', 180, 150, t.rivet + 10);
+    }
+  },
+});
+
+// ======== 03 Underlayment and IWS, Production (2026-11-18) ========
+// "Run it 18 inches around chimneys and skylights. Lap the field underlayment over it." Eave IWS is already down;
+// a skylight and a chimney get IWS collars running 18" past the curb on every side, then the field course rolls up
+// lapping 6" over the eave IWS and over the bottom edge of both collars.  Events: sky, chim, dim, field.
+Object.assign(SCENES, {
+  hwinstall() {
+    const t = T_({ sky: 20, chim: 45, dim: 70, field: 150 });
+    const s = 7 / 12, z0 = 5, zTop = -6.5, zWall = 4, X = 7.5;
+    CAM = { target: V(0, 3.6, -1.2), r: 27, el: 30, az0: 14, az1: 24, push: 0.9 };
+    const up = V(0, 1, 0), SL = (x, z) => V(x, s * (z0 - z), z), SY = z => s * (z0 - z);
+    const n = new T3.Vector3().subVectors(SL(0, zTop), SL(0, z0)).cross(V(1, 0, 0)).normalize(); if (n.y < 0) n.negate();
+    const lift = h => n.clone().multiplyScalar(h);
+    const rect = (x0, x1, za, zb) => [SL(x0, za), SL(x0, zb), SL(x1, zb), SL(x1, za)];
+    const grow = (obj, f0, d = 14) => { obj.visible = false; ticks.push(f => { const k = A.ease.outBack(Math.max(A.p(f, f0, d), 0), 1.4);
+      obj.visible = f >= f0; obj.scale.set(1, Math.max(k, 0.01), 1); }); };
+    sheet({ quad: rect(-X, X, z0, zTop), mat: mk.deck(), t: DECK, up });
+    sheet({ quad: [V(-X, -3.2, zWall), V(X, -3.2, zWall), V(X, SY(zWall) - 0.05, zWall), V(-X, SY(zWall) - 0.05, zWall)], mat: mk.siding(), t: 0.15, up: V(0, 0, -1) });
+    // eave IWS already down
+    sheet({ quad: rect(-X, X, z0, 2.0), mat: mk.iws(), base: DECK, t: 0.014, up });
+    callout(SL(-5.2, 3.4).add(lift(DECK + 0.02)), 'Eaves', -170, 150, 4, t.field);
+    const E = 1.5;   // 18 in
+    // skylight: curb 1.7 x 2.1, collar 18 in past it on every side
+    const skX = -3.4, skZ = -2.9, hw = 0.85, hl = 1.05;
+    sheet({ quad: rect(skX - hw - E, skX + hw + E, skZ + hl + E, skZ - hl - E), mat: mk.iws(), base: DECK, t: 0.014, up, drop: [t.sky, 16] });
+    const sk = new T3.Group(), skg = new T3.BoxGeometry(hw * 2, 0.45, hl * 2 * Math.hypot(1, s)); skg.translate(0, 0.22, 0);
+    sk.add(new T3.Mesh(skg, [mk.frame(), mk.frame(), mk.glass(), mk.frame(), mk.frame(), mk.frame()]));
+    sk.position.copy(SL(skX, skZ)).add(lift(DECK + 0.02)); sk.rotation.x = Math.atan(s); scene.add(sk); grow(sk, t.sky + 4);
+    callout(SL(skX, skZ).add(V(0, 0.6, 0)), 'Skylights', -190, -150, t.sky + 8);
+    // chimney: 1.3 x 1.3, collar 18 in past it
+    const chX = 3.3, chZ = -2.9, ch = 0.65;
+    sheet({ quad: rect(chX - ch - E, chX + ch + E, chZ + ch + E, chZ - ch - E), mat: mk.iws(), base: DECK, t: 0.014, up, drop: [t.chim, 16] });
+    const chim = new T3.Group(), cg = new T3.BoxGeometry(ch * 2, 3.2, ch * 2); cg.translate(0, 1.6, 0);
+    chim.add(new T3.Mesh(cg, [mk.osb(), mk.osb(), mat('ct', { color: 0x30343A }), mk.osb(), mk.osb(), mk.osb()]));
+    chim.position.copy(SL(chX, chZ)).add(V(0, -0.55, 0)); scene.add(chim); grow(chim, t.chim + 4);
+    callout(SL(chX, chZ).add(V(0, 2.4, 0)), 'Chimneys', 160, -150, t.chim + 8);
+    // 18 in dimensions: curb edge -> collar edge, downslope side of each
+    const L = DECK + 0.05;
+    line(SL(skX + hw, skZ).add(lift(L)), SL(skX + hw + E, skZ).add(lift(L)), 0xFFD51E, t.dim, 14, false);
+    line(SL(chX - ch, chZ).add(lift(L)), SL(chX - ch - E, chZ).add(lift(L)), 0xFFD51E, t.dim + 4, 14, false);
+    line(SL(chX, chZ + ch).add(lift(L)), SL(chX, chZ + ch + E).add(lift(L)), 0xFFD51E, t.dim + 8, 14, false);
+    callout(SL(chX, chZ + ch + E / 2).add(lift(L)), '18" around chimneys & skylights', 200, 170, t.dim + 10);
+    // field course: laps 6 in over the eave IWS and over the bottom edge of both collars
+    sheet({ quad: rect(-X, X, 2.5, -0.9), mat: mk.syn(), base: DECK + 0.016, t: 0.012, up, roll: [t.field, 36] });
+    callout(SL(-1.6, 1.0).add(lift(DECK + 0.03)), 'Field underlayment laps over it', -240, 200, t.field + 20);
+  },
+});
+
+window.TOTAL_FRAMES = 300;
+window.setup = async (data) => {
+  if (data.durationFrames) window.TOTAL_FRAMES = data.durationFrames;
+  // "speed": 0.5 plays the scene at half speed (rule 24): the scene still runs TOTAL_FRAMES scene frames, but
+  // render.mjs renders RENDER_FRAMES output frames and output frame n shows scene frame n * speed.
+  window.__speed = data.speed || 1;
+  window.RENDER_FRAMES = Math.round(window.TOTAL_FRAMES / window.__speed);
+  window.__data = data;
+  await document.fonts.ready;
+  SCENES[data.scene]();
+};
+window.renderFrame = (f) => {
+  f = f * (window.__speed || 1);
+  updateCam(f);
+  for (const o of sheets) updateSheet(o, f);
+  for (const p of pops) { const k = A.p(f, p.f0, 8); const sc = k <= 0 ? 0 : A.ease.outBack(k, 2.2); p.mesh.visible = k > 0; p.mesh.scale.setScalar(Math.max(sc, 0.001)); }
+  for (const c of flows) {
+    const t = f - c.f0;
+    if (t < 0) { c.g.setAttribute('opacity', 0); continue; }
+    cam.updateMatrixWorld();
+    const k = (t % c.period) / c.period;
+    const p = c.from.clone().lerp(c.to, k).add(c.n.clone().multiplyScalar(0.1));
+    const q = c.from.clone().lerp(c.to, Math.min(k + 0.05, 1)).add(c.n.clone().multiplyScalar(0.1));
+    const [x0, y0] = project(p), [x1, y1] = project(q);
+    const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI - 90;
+    c.g.setAttribute('transform', `translate(${x0} ${y0}) rotate(${ang})`);
+    c.g.setAttribute('opacity', Math.sin(Math.PI * k) * A.p(f, c.f0, 10) * (1 - A.p(f, window.TOTAL_FRAMES - 10, 10)) * (1 - A.p(f, c.f1, 12)));
+  }
+  for (const t of ticks) t(f);
+  if (window.__panel) document.getElementById('panel').style.opacity = A.ease.outCubic(A.p(f, window.__panel, 12)) * (1 - A.p(f, Math.min(window.__panelEnd || 1e9, window.TOTAL_FRAMES - 10), 10));
+  for (const L of lines) { const k = A.ease.outCubic(A.p(f, L.f0, L.dur)); L.l.visible = k > 0;
+    L.l.geometry.setFromPoints([L.p0, L.p0.clone().lerp(L.p1, Math.max(k, 0.001))]); L.l.computeLineDistances(); }
+  if (window.__sky) { const k = A.ease.outCubic(A.p(f, window.__sky.f0, 16)); window.__sky.box.visible = k > 0; window.__sky.box.scale.set(1, Math.max(k, 0.01), 1); }
+  // whole diagram fades in / out at the ends
+  const T = window.TOTAL_FRAMES; document.body.style.opacity = 1;
+  document.getElementById('c').style.opacity = (window.__data && window.__data.scene === 'outro') ? 1 : A.p(f, 0, 10) * (1 - A.p(f, T - 10, 10));
+  document.getElementById('ov').style.opacity = document.getElementById('labs').style.opacity = 1 - A.p(f, T - 10, 10);
+  renderer.render(scene, cam);
+  updateCallouts(f);
+  if (typeof updateOlines === 'function') updateOlines(f);
+};
+</script>
+<script src="scenes-04-shingles.js"></script>
+<script src="scenes-05-vents.js"></script>
+<script src="scenes-06-flashing.js"></script>
+<script src="scenes-07-chimney.js"></script>
+</body></html>

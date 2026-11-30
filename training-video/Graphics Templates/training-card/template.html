@@ -1,0 +1,85 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Poppins;font-weight:700;src:url(../fonts/poppins-latin-700-normal.woff2)}
+html,body{margin:0;width:1920px;height:1080px;background:#F6F8F5;overflow:hidden}
+svg{position:absolute;inset:0}
+</style>
+<script src="../lib/anim.js"></script>
+<script src="../lib/house-badge.js"></script>
+</head><body>
+<!-- Training-video section title card. Rebuilt from Matt's existing cards
+     (Desktop\Training video title cards\*-5s.mp4): off-white field, pale diagonal band top-left,
+     teal triangle bottom-left, three teal stripes on the right that brush-wipe in from the bottom,
+     house badge top-left, wide dark caps title centred.
+     DATA: { title: "VALLEY INSTALLATION", fontSize?: 84, durationFrames?: 150 }  (30 fps) -->
+<svg width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <filter id="brush" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.006" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <mask id="mBand"><g filter="url(#brush)"><polygon id="bandM" fill="#fff"/></g></mask>
+    <mask id="mA"><g filter="url(#brush)"><rect id="rA" x="1200" width="800" fill="#fff"/></g></mask>
+    <mask id="mB"><g filter="url(#brush)"><rect id="rB" x="1200" width="800" fill="#fff"/></g></mask>
+    <mask id="mC"><g filter="url(#brush)"><rect id="rC" x="1200" width="800" fill="#fff"/></g></mask>
+    <mask id="mT"><g filter="url(#brush)"><rect id="rT" x="-100" width="400" fill="#fff"/></g></mask>
+  </defs>
+  <polygon points="0,0 265,0 0,170" fill="#FFFFFF"/>
+  <polygon points="265,0 610,0 0,610 0,170" fill="#E3EDE7" mask="url(#mBand)"/>
+  <polygon points="0,915 165,1080 0,1080" fill="#71BCA3" mask="url(#mT)"/>
+  <polygon points="1660,0 1920,0 1920,1080 1290,1080" fill="#71BCA3" mask="url(#mA)"/>
+  <polygon points="1750,0 1920,0 1920,1080 1490,1080" fill="#8EC8B5" mask="url(#mB)"/>
+  <polygon points="1840,0 1920,0 1920,1080 1710,1080" fill="#57A68C" mask="url(#mC)"/>
+  <g id="txtWrap"><text id="title" x="945" y="550" text-anchor="middle" font-family="Poppins" font-weight="700"
+        font-size="84" letter-spacing="13" fill="#18292D" stroke="#18292D" stroke-width="3.2" stroke-linejoin="round"></text></g>
+  <g id="badge"></g>
+</svg>
+<script>
+let D;
+window.TOTAL_FRAMES = 150;
+window.setup = async (data) => {
+  D = Object.assign({ fontSize: 84 }, data);
+  if (D.durationFrames) window.TOTAL_FRAMES = D.durationFrames;
+  document.getElementById('badge').innerHTML = houseBadge('tc');
+  const t = document.getElementById('title');
+  t.textContent = D.title.toUpperCase();
+  t.setAttribute('font-size', D.fontSize);
+  t.setAttribute('letter-spacing', Math.round(D.fontSize * 0.16));
+  await document.fonts.ready;
+  const w = t.getComputedTextLength();
+  if (w > 980) { const s = 980 / w; t.setAttribute('font-size', D.fontSize * s); t.setAttribute('letter-spacing', Math.round(D.fontSize * s * 0.16)); }
+};
+// stripe mask: top edge rises from below frame (in), then bottom edge rises off the top (out)
+function wipe(id, f, inStart, outStart) {
+  const top = A.tw(f, inStart, 14, 1200, -120, 'outCubic');
+  const bot = A.tw(f, outStart, 14, 1250, -150, 'inCubic');
+  const r = document.getElementById(id);
+  r.setAttribute('y', top); r.setAttribute('height', Math.max(0, bot - top));
+}
+window.renderFrame = (f) => {
+  const T = window.TOTAL_FRAMES, o = T - 150; // outro stays anchored to the end
+  // pale band sweeps in from the top-left corner along its own diagonal
+  const k = A.ease.outCubic(A.p(f, 4, 14)) * (1 - A.ease.inCubic(A.p(f, 126 + o, 14)));
+  const L = -200 + 1100 * k; // distance of the reveal line from the corner
+  document.getElementById('bandM').setAttribute('points', k <= 0 ? '' : `-200,-200 ${L},-200 -200,${L}`);
+  wipe('rA', f, 7, 122 + o); wipe('rB', f, 10, 125 + o); wipe('rC', f, 13, 128 + o);
+  // bottom-left triangle rises from the bottom
+  const tt = A.tw(f, 12, 12, 1150, 880, 'outCubic'), tb = A.tw(f, 124 + o, 12, 1150, 860, 'inCubic');
+  const rT = document.getElementById('rT'); rT.setAttribute('y', tt);
+  rT.setAttribute('height', f < 124 + o ? 300 : Math.max(0, 1150 - (1150 - tb) * 0 - tt) * (1 - A.p(f, 124 + o, 12)));
+  // title fades from light grey to dark
+  const tIn = A.ease.outCubic(A.p(f, 11, 12)), tOut = A.ease.inCubic(A.p(f, 118 + o, 10));
+  const t = document.getElementById('title');
+  t.setAttribute('opacity', tIn * (1 - tOut));
+  // badge pops in with overshoot, squashes out
+  const POP = [0, 0.15, 0.4, 0.7, 0.92, 1.06, 1.08, 1.03, 1];
+  let s = 1, sy = 1;
+  if (f < 22) s = 0; else if (f < 22 + POP.length) s = POP[f - 22];
+  const outP = A.p(f, 132 + o, 8);
+  if (outP > 0) { sy = 1 - A.ease.inCubic(outP); s = 1 + 0.15 * outP; }
+  document.getElementById('badge').setAttribute('transform', `translate(160 165) scale(${0.87 * s} ${0.87 * s * sy})`);
+  document.getElementById('badge').style.opacity = s * sy > 0.01 ? 1 : 0;
+};
+</script>
+</body></html>

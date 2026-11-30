@@ -1,0 +1,49 @@
+{
+  "name": "Bartlett Roofing",
+  "colors": {
+    "primary_teal": "#1BBC9B",
+    "deep_teal": "#038C74",
+    "dark_navy": "#283442",
+    "black": "#000000",
+    "white": "#FFFFFF",
+    "light_mint": "#F0F9F6",
+    "mint_accent": "#B1E2D5",
+    "mint_accent_light": "#DCF2EC",
+    "soft_border": "#C4DDD6",
+    "yellow_accent": "#FFD51E",
+    "red_accent": "#E7191F",
+    "red_heading": "#C41E1E",
+    "gray_text": "#555555"
+  },
+  "video": {
+    "title_text": "#FFFFFF",
+    "title_underline": "#1BBC9B",
+    "title_tab_fill": "#1BBC9B",
+    "title_tab_text": "#FFFFFF",
+    "animation_bg_top": "#283442",
+    "animation_bg_bottom": "#000000",
+    "animation_grid": "#038C74",
+    "highlight_new_layer": "#1BBC9B",
+    "callout_warning": "#FFD51E",
+    "callout_mistake": "#E7191F",
+    "end_card_bg": "#1BBC9B",
+    "fine_print": "#555555",
+    "animation_bg_center": "#5A6F86",
+    "animation_bg_mid": "#3A4B5E",
+    "animation_bg_edge": "#1C2530"
+  },
+  "materials": {
+    "_note": "Roofing materials in 3D animations must match the real job footage, not brand colours. Approved by Matt on v2 (2026-11-16).",
+    "osb_deck_and_sheathing": "#D5BC8E with darker tan strand flakes; wall sheathing has dark grid lines",
+    "ice_and_water_shield": "#383A3E matte black, gritty granule texture (slightly lighter than synthetic)",
+    "synthetic_underlayment": "#2D3036 charcoal, white printed text/graphics, white dashed lap lines, small faint orange nail-target dots",
+    "cap_nails": "#E5481E orange-red cap with silver #D8DCE0 nail head",
+    "drip_edge": "#4E3F3A dark brown painted metal, slight sheen (02 Drip Edge footage)",
+    "valley_metal": "#1C1D20 black painted W-valley metal with raised centre rib, glossy (11.6 valley footage)",
+    "pipe_boot_and_vent_pipe": "#1E2023 black",
+    "metal_flashing": "#B9C2CA galvanized",
+    "house_wrap": "#F3F5F6 white with grey print",
+    "water_flow_arrows": "#2F9BE0 blue chevrons with white outline"
+  },
+  "notes": "Dark navy is screen-only, which makes it fine for video backgrounds. Red is for 'don't do this' / mistake callouts, not titles."
+}

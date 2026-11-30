@@ -1,0 +1,429 @@
+{
+ "output": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/08 Versions/v3.mp4",
+ "music": {
+  "src": "06 Assets/Music/OnlyLightDays/MA_DaniilDavydov_OnlyLightDays_Loop.wav",
+  "volume": 0.23
+ },
+ "ignore_jumps": {},
+ "parts": [
+  {
+   "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/ShinglingDayPrettyDroneShot.MP4.mp4",
+   "in": 0.5,
+   "dur": 5.0,
+   "fade_in": 0.6,
+   "name": "00_open",
+   "type": "clip"
+  },
+  {
+   "name": "00_card",
+   "type": "clip",
+   "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/00_DripEdge_TitleCard.mov",
+   "in": 0,
+   "dur": 5.0
+  },
+  {
+   "name": "01",
+   "type": "section",
+   "vo": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/04 Cut VO/01_EavevsRake.mp4",
+   "tail": 2.8,
+   "overlays": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/01_de_a_Diagram.mov",
+     "in": 0,
+     "at": 6.0,
+     "dur": 10.9
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/DripEdge.InteriorExteriorCorners(ONROOFV.O.)MP4.MP4",
+     "at": 16.9,
+     "dur": 2.1,
+     "in": 24.2
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/B-Roll UnrollingIWSOnEave.MP4.mp4",
+     "at": 19.0,
+     "dur": 1.7,
+     "in": 2.5
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/01_de_b_Diagram.mov",
+     "in": 0,
+     "at": 20.7,
+     "dur": 4.9
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/OC Drip Edge Install.mp4",
+     "at": 25.6,
+     "dur": 3.4,
+     "in": 37.2
+    }
+   ],
+   "labels": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/01_EavevsRake_Banner.mov",
+     "at": 0.3
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/01_Captions.mov",
+     "at": 0.0
+    }
+   ]
+  },
+  {
+   "name": "02",
+   "type": "section",
+   "vo": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/04 Cut VO/02_ValleyMetal.mp4",
+   "tail": 1.8,
+   "overlays": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/02_valley_a_Diagram.mov",
+     "in": 0,
+     "at": 5.2,
+     "dur": 4.2
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/B-Roll.Valleys.MetalValleyBendsatEave.MP4",
+     "at": 9.4,
+     "dur": 1.8,
+     "in": 0.0
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/02_valley_a_Diagram.mov",
+     "in": 6.36,
+     "at": 11.2,
+     "dur": 3.2
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/B-Roll.Valleys.MetalStripInIWS.MP4",
+     "at": 14.4,
+     "dur": 3.2,
+     "in": 0.0
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/02_valley_b_Diagram.mov",
+     "in": 0,
+     "at": 17.6,
+     "dur": 3.8
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/B-Roll Valley- Metal Valley (Cut Shingle on chalk line).MP4",
+     "at": 21.4,
+     "dur": 1.967,
+     "in": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/02_ValleyMetal_Banner.mov",
+     "at": 0.3
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/02_Captions.mov",
+     "at": 0.0
+    }
+   ]
+  },
+  {
+   "name": "02b_card",
+   "type": "clip",
+   "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/02b_SpecialtyCuts_TitleCard.mov",
+   "in": 0,
+   "dur": 5.0
+  },
+  {
+   "name": "03",
+   "type": "section",
+   "vo": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/04 Cut VO/03_2ftRule.mp4",
+   "tail": 1.8,
+   "overlays": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/03_tworule_Diagram.mov",
+     "in": 0,
+     "at": 5.7,
+     "dur": 7.5
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll.DripEdge.2FtRule.MP4.mp4",
+     "at": 13.2,
+     "dur": 2.4,
+     "in": 0.0
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/03_tworule_Diagram.mov",
+     "in": 10.26,
+     "at": 15.6,
+     "dur": 3.0
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/B-Roll Gutters- Completed Left to Right.MP4",
+     "at": 18.6,
+     "dur": 2.033,
+     "in": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/03_2ftRule_Banner.mov",
+     "at": 0.3
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/03_Captions.mov",
+     "at": 0.0
+    }
+   ]
+  },
+  {
+   "name": "04",
+   "type": "section",
+   "vo": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/04 Cut VO/04_InteriorandExteriorCorners.mp4",
+   "tail": 1.8,
+   "overlays": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/04_corners_Diagram.mov",
+     "in": 0,
+     "at": 6.6,
+     "dur": 13.0
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll DripEdgeOutsideCorner.MP4.mp4",
+     "at": 19.6,
+     "dur": 1.4,
+     "in": 1.5
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/B-Roll.DripEdge.ExtendingByConnecting.MP4",
+     "at": 21.0,
+     "dur": 2.6,
+     "in": 5.5
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/B-Roll Gutters- Completed Left to Right.MP4",
+     "at": 23.6,
+     "dur": 2.133,
+     "in": 4.0
+    }
+   ],
+   "labels": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/04_InteriorandExteriorCorners_Banner.mov",
+     "at": 0.3
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/04_Captions.mov",
+     "at": 0.0
+    }
+   ]
+  },
+  {
+   "name": "05",
+   "type": "section",
+   "vo": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/04 Cut VO/05_EavetoRakeTransition.mp4",
+   "tail": 1.8,
+   "overlays": [
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll DripEdgeEaveToRake.MP4",
+     "at": 5.4,
+     "dur": 3.8,
+     "in": 0.0
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/05_etr_Diagram.mov",
+     "in": 0,
+     "at": 9.2,
+     "dur": 4.6
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll DripEdgeEaveToRakeCut.MP4",
+     "at": 13.8,
+     "dur": 3.2,
+     "in": 24.0,
+     "stab": true
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll.DripEdge.SpecialtyCuts.MP4",
+     "at": 17.0,
+     "dur": 3.6,
+     "in": 72.0
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/SpecialtyCuts.DripEavetoRakeCorner(ONROOFV.O.).MP4",
+     "at": 20.6,
+     "dur": 2.667,
+     "in": 28.9
+    }
+   ],
+   "labels": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/05_EavetoRakeTransition_Banner.mov",
+     "at": 0.3
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/05_Captions.mov",
+     "at": 0.0
+    }
+   ]
+  },
+  {
+   "name": "06",
+   "type": "section",
+   "vo": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/04 Cut VO/06_Peaks.mp4",
+   "tail": 1.8,
+   "overlays": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/06_peak_Diagram.mov",
+     "in": 0,
+     "at": 4.4,
+     "dur": 7.5
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll.CuttingRakeDripEdgeAtPeak.MP4",
+     "at": 11.9,
+     "dur": 2.9,
+     "in": 3.0,
+     "stab": true
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/06_peak_Diagram.mov",
+     "in": 10.76,
+     "at": 14.8,
+     "dur": 2.8
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll Drip Edge- Where to Rivet (Sealant Finished).MP4",
+     "at": 17.6,
+     "dur": 1.867,
+     "in": 5.9
+    }
+   ],
+   "labels": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/06_Peaks_Banner.mov",
+     "at": 0.3
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/06_Captions.mov",
+     "at": 0.0
+    }
+   ]
+  },
+  {
+   "name": "07",
+   "type": "section",
+   "vo": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/04 Cut VO/07_WhentoRivet.mp4",
+   "tail": 1.8,
+   "overlays": [
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll Drip Edge- Where to Rivet (Sealant Finished).MP4",
+     "at": 6.1,
+     "dur": 3.6,
+     "in": 0.0
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll.DripEdge.RakeToEaveAtValley.MP4",
+     "at": 9.7,
+     "dur": 3.9,
+     "in": 15.5
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll Drip Edge Specialty Cuts- Peaks_When to Rivet.MP4.mp4",
+     "at": 13.6,
+     "dur": 2.6,
+     "in": 12.0
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/07_rivet_Diagram.mov",
+     "in": 0,
+     "at": 16.2,
+     "dur": 2.3
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/bad. Drip Edge- Where to Rivet.MP4",
+     "at": 18.5,
+     "dur": 1.4,
+     "in": 3.0
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll Drip Edge- Where to Rivet (sealant).MP4",
+     "at": 19.9,
+     "dur": 4.067,
+     "in": 5.5
+    }
+   ],
+   "labels": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/07_WhentoRivet_Banner.mov",
+     "at": 0.3
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/07_Captions.mov",
+     "at": 0.0
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/07_Note1_Banner.mov",
+     "at": 7.0
+    }
+   ]
+  },
+  {
+   "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/ShinglingDayPrettyDroneShot.MP4.mp4",
+   "in": 9.0,
+   "dur": 5.5,
+   "fade_out": 0.8,
+   "name": "98_close",
+   "type": "clip"
+  },
+  {
+   "name": "99_recap",
+   "type": "recap",
+   "beats": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/OC Drip Edge Install.mp4",
+     "in": 37.2,
+     "dur": 5.5
+    },
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/00 Shared/extra B-roll/B-Roll.Valleys.MetalStripInIWS.MP4",
+     "in": 0.0,
+     "dur": 5.5,
+     "xfade": 0.5
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll.DripEdge.2FtRule.MP4.mp4",
+     "in": 0.0,
+     "dur": 5.5,
+     "stab": true,
+     "xfade": 0.5
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll DripEdgeOutsideCorner.MP4.mp4",
+     "in": 0.2,
+     "dur": 5.5,
+     "xfade": 0.5
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll DripEdgeEaveToRake.MP4",
+     "in": 0.0,
+     "dur": 5.5,
+     "stab": true,
+     "xfade": 0.5
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll Drip Edge- Where to Rivet (Sealant Finished).MP4",
+     "in": 0.0,
+     "dur": 5.5,
+     "stab": true,
+     "xfade": 0.5
+    },
+    {
+     "src": "C:/Users/Matt T/Desktop/Download from drive/Drip Edge extracted/B-Roll Drip Edge- When to Rivet.MP4",
+     "in": 25.0,
+     "dur": 5.5,
+     "stab": true,
+     "xfade": 0.5
+    }
+   ],
+   "end": 5.0,
+   "overlay": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/05 Graphics/99_Recap.mov"
+  }
+ ]
+}

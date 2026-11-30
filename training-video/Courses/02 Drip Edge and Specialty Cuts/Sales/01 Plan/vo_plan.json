@@ -1,0 +1,206 @@
+{
+ "_note": "Sales cut (rule 24): What / Why / How from the scripted takes. Round 4 (rule 41): ranges split at every pause > 1.2 s (dead air between the What/Why/How lines, breaths) - 0.2 s pause_after keeps a natural ~0.5 s beat.",
+ "out_dir": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/04 Cut VO",
+ "captions_dir": "02 Projects/02 Drip Edge and Specialty Cuts/Sales/06 Captions",
+ "sections": [
+  {
+   "id": "01",
+   "name": "Eave vs Rake",
+   "pieces": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/02 Source VO/V.O.DripEdge.EavevsRake.MP4.mp4",
+     "words": "02 Projects/02 Drip Edge and Specialty Cuts/03 Transcripts/V.O.DripEdge.EavevsRake.MP4/words.json",
+     "ranges": [
+      [
+       0.0,
+       17.35,
+       {
+        "pause_after": 0.2
+       }
+      ],
+      [
+       21.69,
+       29.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "name": "Valley Metal",
+   "pieces": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/02 Source VO/V.O.Valleys.ValleyMetal.MP4",
+     "words": "02 Projects/02 Drip Edge and Specialty Cuts/03 Transcripts/V.O.Valleys.ValleyMetal/words.json",
+     "ranges": [
+      [
+       16.6,
+       24.71,
+       {
+        "pause_after": 0.2
+       }
+      ],
+      [
+       28.05,
+       33.96,
+       {
+        "pause_after": 0.2
+       }
+      ],
+      [
+       37.87,
+       44.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "name": "2 ft Rule",
+   "pieces": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/02 Source VO/V.O.SpecialtyCuts.2ftRule.MP4.mp4",
+     "words": "02 Projects/02 Drip Edge and Specialty Cuts/03 Transcripts/V.O.SpecialtyCuts.2ftRule.MP4/words.json",
+     "ranges": [
+      [
+       1.4,
+       7.24,
+       {
+        "pause_after": 0.2
+       }
+      ],
+      [
+       10.8,
+       16.9
+      ],
+      [
+       18.3,
+       24.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "name": "Interior and Exterior Corners",
+   "pieces": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/02 Source VO/V.O.DripEdge.Interior&ExteriorCorners.MP4.mp4",
+     "words": "02 Projects/02 Drip Edge and Specialty Cuts/03 Transcripts/V.O.DripEdge.Interior&ExteriorCorners.MP4/words.json",
+     "ranges": [
+      [
+       0.2,
+       6.89,
+       {
+        "pause_after": 0.2
+       }
+      ],
+      [
+       8.65,
+       16.14,
+       {
+        "pause_after": 0.2
+       }
+      ],
+      [
+       17.77,
+       26.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "name": "Eave to Rake Transition",
+   "pieces": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/02 Source VO/V.O.DripEdge.EavetoRakeTransition.MP4.mp4",
+     "words": "02 Projects/02 Drip Edge and Specialty Cuts/03 Transcripts/V.O.DripEdge.EavetoRakeTransition.MP4/words.json",
+     "ranges": [
+      [
+       0.7,
+       6.15,
+       {
+        "pause_after": 0.2
+       }
+      ],
+      [
+       9.23,
+       16.3,
+       {
+        "pause_after": 0.2
+       }
+      ],
+      [
+       20.08,
+       28.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "name": "Peaks",
+   "pieces": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/02 Source VO/V.O.DripEdge.Peaks.MP4.mp4",
+     "words": "02 Projects/02 Drip Edge and Specialty Cuts/03 Transcripts/V.O.DripEdge.Peaks.MP4/words.json",
+     "ranges": [
+      [
+       0.8,
+       5.26,
+       {
+        "pause_after": 0.2
+       }
+      ],
+      [
+       7.09,
+       13.22,
+       {
+        "pause_after": 0.2
+       }
+      ],
+      [
+       17.15,
+       23.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "name": "When to Rivet",
+   "pieces": [
+    {
+     "src": "02 Projects/02 Drip Edge and Specialty Cuts/02 Source VO/VO.SpecialtyCuts.WhenToRivet.mp4",
+     "words": "02 Projects/02 Drip Edge and Specialty Cuts/03 Transcripts/VO.SpecialtyCuts.WhenToRivet/words.json",
+     "ranges": [
+      [
+       0.4,
+       13.35,
+       {
+        "pause_after": 0.2
+       }
+      ],
+      [
+       14.85,
+       23.9
+      ]
+     ],
+     "mute": [
+      [
+       6.92,
+       7.31
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

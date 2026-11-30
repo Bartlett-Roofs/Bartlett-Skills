@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Poppins;font-weight:700;src:url(../fonts/poppins-latin-700-normal.woff2)}
+html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hidden}
+#wrap{position:absolute;left:120px;top:842px}
+#title{font-family:Poppins;font-weight:700;font-size:64px;letter-spacing:2px;color:#fff;text-transform:uppercase;
+  white-space:nowrap;line-height:1;padding:0 6px 14px;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+#bar{position:absolute;left:0;height:7px;background:#1BBC9B;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#tab{position:absolute;background:#1BBC9B;color:#fff;font-family:Poppins;font-weight:700;font-size:26px;letter-spacing:1px;
+  padding:3px 18px 4px;white-space:nowrap}
+</style>
+<script src="../lib/anim.js"></script>
+</head><body>
+<!-- Training-video lower third (GAF "LEAK BARRIER / Layer 1" pattern, Bartlett teal).
+     DATA: { title: "Layering", tab: "Step 1", durationFrames?: 180 }  30 fps, ProRes 4444 alpha.
+     0-10 underline draws from the centre out · 6-16 title rises in behind a mask · 12-20 tab drops in
+     last 14 frames: everything reverses out. -->
+<div id="wrap"><div id="title"></div><div id="bar"></div><div id="tab"></div></div>
+<script>
+let W, H;
+window.TOTAL_FRAMES = 180;
+window.setup = async (d) => {
+  if (d.durationFrames) window.TOTAL_FRAMES = d.durationFrames;
+  document.getElementById('title').textContent = d.title;
+  document.getElementById('tab').textContent = d.tab || '';
+  document.getElementById('tab').style.display = d.tab ? 'block' : 'none';
+  await document.fonts.ready;
+  const t = document.getElementById('title'); W = t.offsetWidth; H = t.offsetHeight;
+  const bar = document.getElementById('bar'); bar.style.top = H + 'px';
+  const tab = document.getElementById('tab'); tab.style.top = (H + 7) + 'px'; tab.style.left = ((W - tab.offsetWidth) / 2) + 'px';
+};
+window.renderFrame = (f) => {
+  const T = window.TOTAL_FRAMES, o = T - 14;
+  const kb = A.ease.outCubic(A.p(f, 0, 10)) * (1 - A.ease.inCubic(A.p(f, o + 4, 10)));
+  const bar = document.getElementById('bar'); bar.style.width = (W * kb) + 'px'; bar.style.left = (W * (1 - kb) / 2) + 'px';
+  const kt = A.ease.outCubic(A.p(f, 6, 10)) * (1 - A.ease.inCubic(A.p(f, o, 9)));
+  const t = document.getElementById('title');
+  t.style.transform = `translateY(${(1 - kt) * H}px)`; t.style.clipPath = `inset(0 0 ${(1 - kt) * 100}% 0)`;
+  t.style.opacity = kt > 0 ? 1 : 0;
+  const kk = A.ease.outCubic(A.p(f, 12, 8)) * (1 - A.ease.inCubic(A.p(f, o, 7)));
+  const tab = document.getElementById('tab');
+  tab.style.clipPath = `inset(0 0 ${(1 - kk) * 100}% 0)`; tab.style.opacity = kk > 0 ? 1 : 0;
+};
+</script>
+</body></html>

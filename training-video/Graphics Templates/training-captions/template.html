@@ -1,0 +1,47 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1920px;height:1080px;background:transparent;overflow:hidden}
+#line{position:absolute;left:0;right:0;bottom:46px;text-align:center;white-space:nowrap}
+#inner{position:relative;display:inline-block}
+.w{position:relative;z-index:2;display:inline-block;font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:54px;
+  color:#fff;padding:4px 11px 6px;margin:0 -2px;letter-spacing:.3px;
+  -webkit-text-stroke:5px rgba(0,0,0,.72);paint-order:stroke fill;text-shadow:0 3px 6px rgba(0,0,0,.75),0 0 18px rgba(0,0,0,.55)}
+#box{position:absolute;z-index:1;top:0;height:100%;border-radius:10px;background:#1BBC9B;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+</style>
+<script src="../lib/anim.js"></script>
+</head><body>
+<!-- Training-video karaoke captions (Matt, v6): the script's words, one line at a time at the bottom,
+     Arial bold white; the word being spoken sits in a Bartlett-teal box that glides word to word.
+     DATA: { pages: [{t0, t1, words: [{w, t0, t1}]}], durationFrames }   times in seconds from the section's VO start. -->
+<div id="line"><div id="inner"><div id="box"></div></div></div>
+<script>
+let P = [], cur = -1, spans = [];
+window.TOTAL_FRAMES = 300;
+window.setup = async (d) => { P = d.pages; window.TOTAL_FRAMES = d.durationFrames || 300; await document.fonts.ready; };
+function build(i) {
+  const inner = document.getElementById('inner');
+  [...inner.querySelectorAll('.w')].forEach(e => e.remove());
+  spans = P[i].words.map(w => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w.w; inner.appendChild(s); return s; });
+}
+window.renderFrame = (f) => {
+  const t = f / 30;
+  const i = P.findIndex(p => t >= p.t0 - 0.05 && t < p.t1);
+  const line = document.getElementById('line'), box = document.getElementById('box');
+  if (i < 0) { line.style.opacity = 0; return; }
+  if (i !== cur) { build(i); cur = i; }
+  const p = P[i];
+  // quick fade at page edges (4 frames) so lines don't pop harshly
+  line.style.opacity = Math.min(1, A.p(t, p.t0 - 0.05, 0.13), A.p(p.t1 - t, 0, 0.13) * 1);
+  // active word = last word that has started
+  let k = 0; p.words.forEach((w, j) => { if (t >= w.t0) k = j; });
+  const prevK = Math.max(0, p.words.findIndex(w => w === p.words[k]) - 1);
+  const target = spans[k], from = spans[prevK];
+  const g = A.ease.outCubic(A.p(t, p.words[k].t0, 0.066));            // glide over ~3 frames
+  const x = A.lerp(from.offsetLeft, target.offsetLeft, k === 0 ? 1 : g);
+  const w = A.lerp(from.offsetWidth, target.offsetWidth, k === 0 ? 1 : g);
+  box.style.left = x + 'px'; box.style.width = w + 'px';
+  box.style.opacity = t >= p.words[0].t0 ? 1 : 0;
+};
+</script>
+</body></html>

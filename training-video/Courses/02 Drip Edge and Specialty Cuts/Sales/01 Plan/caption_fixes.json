@@ -1,0 +1,151 @@
+{
+ "_note": "Phrase fixes for Parakeet mishears, applied to the spoken words before captioning. Left = as transcribed, right = what he actually said. Empty right side = muted off-camera 'mm-hmm' (not shown).",
+ "all": [
+  [
+   "Drip Edge",
+   "Drip edge"
+  ],
+  [
+   "Rake Drip Edge",
+   "rake drip edge"
+  ],
+  [
+   "the Eve",
+   "the eave"
+  ],
+  [
+   "the eve",
+   "the eave"
+  ],
+  [
+   "Eve drip",
+   "Eave drip"
+  ],
+  [
+   "Eve metal",
+   "eave metal"
+  ],
+  [
+   "Eve piece",
+   "eave piece"
+  ],
+  [
+   "Mm-hmm.",
+   ""
+  ],
+  [
+   "eave Drip edge",
+   "eave drip edge"
+  ],
+  [
+   "how a Drip edge",
+   "how a drip edge"
+  ]
+ ],
+ "01": [
+  [
+   "Rake trip edge",
+   "Rake drip edge"
+  ],
+  [
+   "two inches",
+   "2 inches"
+  ],
+  [
+   "twelve inches",
+   "12 inches"
+  ],
+  [
+   "every twelve.",
+   "every 12."
+  ]
+ ],
+ "02": [
+  [
+   "Valley Metal is",
+   "Valley metal is"
+  ],
+  [
+   "it must be",
+   "It must be"
+  ],
+  [
+   "Never nailed a sinner.",
+   "Never nail the center."
+  ],
+  [
+   "Flap upper",
+   "Lap upper"
+  ],
+  [
+   "six inches",
+   "6 inches"
+  ]
+ ],
+ "03": [
+  [
+   "no Drip edge",
+   "no drip edge"
+  ],
+  [
+   "two foot rule",
+   "2-foot rule"
+  ],
+  [
+   "Plan the last",
+   "plan the last"
+  ],
+  [
+   "two feet",
+   "2 feet"
+  ],
+  [
+   "under the 2 feet trim",
+   "under the 2 feet, trim"
+  ],
+  [
+   "piece, Measure",
+   "piece, measure"
+  ]
+ ],
+ "04": [
+  [
+   "at least two inches",
+   "at least 2 inches"
+  ],
+  [
+   "on top Seal.",
+   "on top. Seal"
+  ],
+  [
+   "2 inches The",
+   "2 inches. The"
+  ]
+ ],
+ "05": [
+  [
+   "at least two inches",
+   "at least 2 inches"
+  ]
+ ],
+ "06": [
+  [
+   "sheeting edge.",
+   "sheathing edge."
+  ],
+  [
+   "at least two inches",
+   "at least 2 inches"
+  ]
+ ],
+ "07": [
+  [
+   "1 8th of an inch",
+   "1/8-inch"
+  ],
+  [
+   "1 8 of an inch",
+   "1/8-inch"
+  ]
+ ]
+}

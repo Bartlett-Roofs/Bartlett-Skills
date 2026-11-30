@@ -1,0 +1,93 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Poppins;font-weight:700;src:url(../fonts/poppins-latin-700-normal.woff2)}
+@font-face{font-family:'Bebas Neue';src:url(../fonts/bebas-neue-latin-400-normal.woff2)}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#bg{position:absolute;inset:0;opacity:0}
+.intro #bg{background:linear-gradient(to bottom,rgba(0,0,0,.15),rgba(0,0,0,.55) 45%,rgba(0,0,0,.55) 60%,rgba(0,0,0,.15))}
+.outro #bg{background:radial-gradient(circle at 50% 44%,#FFFFFF 0%,#F6F8F5 45%,#E3EDE7 100%)}
+.outro.logo #bg{background:radial-gradient(circle at 50% 44%,#22363B 0%,#18292D 55%,#0E191C 100%)}
+#logo{position:absolute;left:100px;width:880px;top:786px;display:none}
+.logo #logo{display:block}
+#logo svg{width:100%;height:auto;display:block}
+#lgMark{transform-box:fill-box;transform-origin:50% 50%}
+.logo #wrap{display:none}
+.intro.logo #bg{background:rgba(0,0,0,.5)}
+#wrap{position:absolute;left:60px;width:840px;top:720px;text-align:center}
+.outro #wrap{left:0;width:1080px;top:880px}
+#kick{display:inline-block;background:#1BBC9B;color:#fff;font-family:Poppins;font-weight:700;font-size:30px;letter-spacing:4px;
+  text-transform:uppercase;padding:8px 22px 7px;white-space:nowrap}
+.outro #kick{background:#fff;color:#038C74}
+#title{font-family:Poppins;font-weight:700;font-size:92px;letter-spacing:2px;color:#fff;text-transform:uppercase;
+  line-height:1.02;padding:18px 0 18px;text-shadow:0 4px 18px rgba(0,0,0,.55)}
+.outro #title{font-size:74px;text-shadow:0 3px 12px rgba(0,0,0,.25)}
+#bar{height:8px;background:#1BBC9B;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.outro #bar{background:#fff}
+#sub{font-family:Poppins;font-weight:700;font-size:34px;letter-spacing:1px;color:#fff;margin-top:24px;white-space:nowrap;
+  text-shadow:0 3px 12px rgba(0,0,0,.6)}
+.outro #sub{font-size:36px;text-shadow:none}
+#badge{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:visible}
+</style>
+<script src="../lib/anim.js"></script>
+<script src="../lib/house-badge.js"></script>
+<script src="../lib/bartlett-logo.js"></script>
+</head><body>
+<!-- Social intro / outro card for vertical (1080x1920) cuts. Render with "size":[1080,1920].
+     DATA: { mode: "intro" | "outro", logoOnly?: true, kicker, title, sub, durationFrames }
+     logoOnly = just the official FULL LOGO (house mark + BARTLETT ROOFING, lib/bartlett-logo.js), big and centred
+     (Matt, Care Kit v2-v3: "have the words in the logo") - the default for social cuts. Outro card is dark so the
+     logo reads as designed (it was made for black).
+     intro = transparent overlay (dark scrim + kicker/title/sub) to lay over a hero shot, out over the last 10 frames.
+     outro = full teal end card with the house badge, fades in from the video over the first 12 frames. -->
+<div id="bg"></div>
+<svg id="badge" viewBox="0 0 1080 1920"><g id="hb"></g></svg>
+<div id="logo"></div>
+<div id="wrap"><div id="kick"></div><div id="title"></div><div id="bar"></div><div id="sub"></div></div>
+<script>
+let D, BW = 0;
+window.TOTAL_FRAMES = 90;
+window.setup = async (d) => {
+  D = d; window.TOTAL_FRAMES = d.durationFrames || 90;
+  document.body.className = d.mode + (d.logoOnly ? ' logo' : '');
+  document.getElementById('kick').textContent = d.kicker || '';
+  document.getElementById('title').innerHTML = d.title;
+  document.getElementById('sub').textContent = d.sub || '';
+  if (d.logoOnly) document.getElementById('logo').innerHTML = bartlettLogo({ bg: d.mode === 'intro' ? '#141414' : '#1B2E32' });
+  else if (d.mode === 'outro') document.getElementById('hb').innerHTML = houseBadge('ob');
+  await document.fonts.ready;
+  BW = Math.min(document.getElementById('title').scrollWidth, d.mode === 'outro' ? 600 : 700);
+};
+window.renderFrame = (f) => {
+  const T = window.TOTAL_FRAMES, intro = D.mode === 'intro';
+  const out = intro ? A.ease.inCubic(A.p(f, T - 10, 10)) : 0;     // intro leaves; outro holds to the end (video fades it)
+  const a0 = intro ? 0 : 6;
+  document.getElementById('bg').style.opacity = intro ? A.ease.outCubic(A.p(f, 0, 8)) * (1 - out) : A.ease.outCubic(A.p(f, 0, 12));
+  const kk = A.ease.outCubic(A.p(f, a0 + 2, 10)) * (1 - out);
+  document.getElementById('kick').style.clipPath = `inset(0 ${(1 - kk) * 100}% 0 0)`;
+  const kt = A.ease.outCubic(A.p(f, a0 + 6, 12)) * (1 - out);
+  const ti = document.getElementById('title');
+  ti.style.transform = `translateY(${(1 - kt) * 60}px)`; ti.style.opacity = kt;
+  const kb = A.ease.outCubic(A.p(f, a0 + 12, 12)) * (1 - out);
+  document.getElementById('bar').style.width = (BW * kb) + 'px';
+  const ks = A.ease.outCubic(A.p(f, a0 + 18, 12)) * (1 - out);
+  const sb = document.getElementById('sub'); sb.style.opacity = ks; sb.style.transform = `translateY(${(1 - ks) * 20}px)`;
+  if (D.logoOnly) { // mark pops (training-card overshoot), wordmark wipes in after it; intro: logo leaves over the last 8 frames
+    const POP = [0, 0.15, 0.4, 0.7, 0.92, 1.06, 1.08, 1.03, 1];
+    const i = f - (intro ? 3 : 10), s = i < 0 ? 0 : (i < POP.length ? POP[i] : 1);
+    document.getElementById('lgMark').style.transform = `scale(${s})`;
+    const w = A.ease.outCubic(A.p(f, (intro ? 3 : 10) + 5, 12));
+    document.getElementById('lgText').style.clipPath = `inset(0 ${(1 - w) * 100}% 0 0)`;
+    const lo = intro ? A.ease.inCubic(A.p(f, T - 8, 8)) : 0;
+    const L = document.getElementById('logo'); L.style.opacity = 1 - lo; L.style.transform = `scale(${1 - 0.06 * lo})`;
+  } else if (!intro) { // badge pops with the training-card overshoot (intro: scales away over the last 8 frames)
+    const POP = [0, 0.15, 0.4, 0.7, 0.92, 1.06, 1.08, 1.03, 1];
+    const i = f - (intro ? 3 : 10);
+    let s = i < 0 ? 0 : (i < POP.length ? POP[i] : 1);
+    if (intro) s *= 1 - A.ease.inBack(A.p(f, T - 8, 8));
+    const [cy, k] = D.logoOnly ? [840, 2.6] : [690, 1.45];
+    document.getElementById('hb').setAttribute('transform', `translate(540 ${cy}) scale(${k * Math.max(0, s)})`);
+  }
+};
+</script>
+</body></html>
