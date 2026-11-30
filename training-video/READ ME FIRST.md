@@ -5,7 +5,8 @@ Everything Claude uses to edit Bartlett training videos, in one place.
 Several editors use this kit. **To make a video:** open Claude Code and say something like *"make the training video for 04 Drip Edge"*.
 Claude follows the **bartlett-training-video** skill (`03 Skill\SKILL.md`). It delivers **v1** and waits for your notes.
 Every note you give is saved as a permanent rule in the skill before the fix. Then it delivers v2, v3, and so on until you
-say it's approved. Every course is TWO videos - Sales (What/Why/How) and Production (What/Why/Install), each from its own Drive script. Approved videos are saved to `01 Finished Videos` and to the course's Sales / Production folder on Drive.
+say it's approved. Each version also opens in the **Bartlett Plan Editor** (link in `03 Skill\plan-editor\EDITOR LINK.txt`)
+for small fixes by hand - see `SETUP.md`. Every course is TWO videos - Sales (What/Why/How) and Production (What/Why/Install), each from its own Drive script. Approved videos are saved to `01 Finished Videos` and to the course's Sales / Production folder on Drive.
 
 | Folder | What's in it |
 |---|---|
@@ -28,4 +29,4 @@ say it's approved. Every course is TWO videos - Sales (What/Why/How) and Product
 Raw footage is not copied here. Claude asks the editor where each course's scripts, footage and VO are and grabs them
 from there (usually the Drive: `G:\Shared drives\Training & Development\02 Video Editing`).
 
-**Setup on a new PC:** see `SETUP.md`.
+**Setup on a new PC:** extract the zip, double-click `Start Here`, then see `SETUP.md`.

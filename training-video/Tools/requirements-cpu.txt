@@ -1,0 +1,5 @@
+onnx-asr[hub]
+onnxruntime
+opencv-python-headless
+pillow
+numpy

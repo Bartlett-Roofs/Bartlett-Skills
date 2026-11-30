@@ -21,6 +21,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from encoder import h264  # NVIDIA NVENC when present, else CPU x264
+
 ROOT = Path(__file__).resolve().parent.parent
 PAD_IN, PAD_OUT, GAP = 0.12, 0.22, 0.06
 # rule 8: VO clean-up (on by default; --raw turns it off to compare)
@@ -147,7 +149,7 @@ def main(plan_file, dry=False):
         # whole track, then loudnorm, then gap_duck() pulls what's left down between words.
         parts.append(f"[ac]{DENOISE + ',' if CLEAN else ''}loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[an]")
         cmd = ["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(parts),
-               "-map", "[vc]", "-map", "[an]", "-c:v", "h264_nvenc", "-preset", "p5", "-cq", "19", "-b:v", "0",
+               "-map", "[vc]", "-map", "[an]", *h264("p5", 19),
                "-c:a", "aac", "-b:a", "192k", "-ac", "2", str(out_dir / f"{name}.mp4")]
         subprocess.run(cmd, check=True)
         if CLEAN:

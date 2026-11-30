@@ -57,7 +57,8 @@ def segment_words(seg) -> list[dict]:
 
 
 def main(files: list[str]) -> None:
-    providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+    # NVIDIA GPU when available, otherwise CPU (slower, same result)
+    providers = [p for p in ["CUDAExecutionProvider", "CPUExecutionProvider"] if p in ort.get_available_providers()]
     model = onnx_asr.load_model(MODEL, providers=providers)
     vad = onnx_asr.load_vad("silero")
     asr = model.with_vad(vad).with_timestamps()
