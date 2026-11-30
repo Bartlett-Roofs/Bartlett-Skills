@@ -474,6 +474,15 @@ the Sales/Production split (rule 2) - they still have to be redone as two videos
     tab in the kit folder". Share the kit zip only, not the skill on its own. ("why is the skill saying that it is
     working in the cloud when it is not when i share the kit" - Matt 2026-11-30)
 
+40. **Slack every rule update to Mikey Sondermann.** Whenever rules are added or changed in the skill, once that
+    round's rules are saved, DM Mikey Sondermann on Slack the new or changed rules: which course/notes they came from,
+    then each rule's number, short title and plain-words text. Also write them as a markdown file
+    (`03 Skill\Rule updates\<date> Rule update - <source>.md`, each changed rule's full text with the new part marked
+    NEW) and attach it to the DM. No message for one-off notes or for rounds with no rule changes. This standing
+    instruction is the go-ahead - no need to ask before sending. If Slack isn't connected on the PC, tell the editor
+    and give them the text to send. ("add a new rule to slack micheal sondermann the new rules from each update to the
+    training skill" - Matt 2026-11-30)
+
 **Social cuts (vertical, non-training)**
 36. Social videos already edited (1080x1920) get the `social-vertical` overlay: a name lower third for the
     presenter (training-banner look), the same karaoke captions as training videos, and Bartlett-teal state shapes at
@@ -550,6 +559,7 @@ Rule numbers here are the CURRENT numbers (renumbered 2026-11-30 - see *Old rule
 | 2026-11-30 | (Plan Editor, Matt) | Every version comes out in the Bartlett Plan Editor artifact, each piece on its own track, loaded by Claude (no uploads by the person, no desktop app); "exported" > Claude renders full quality from the edit and files it | step 18a, step E |
 | 2026-11-30 | (kit shared to another PC, Matt) | Skill told a teammate it was "in the cloud" when it was local: Windows = local, find the kit from the open folder / skill location (no hard-coded Matt path), share the kit zip only | top of skill, 39 |
 | 2026-11-30 | 07 Chimney Production notes (edit v1) | Split into 2 videos, Chimney + Counter Flashing (Sales too, Matt); 12 in > 5 in = label + cut the spoken words; close tab seam; wrong/old B-roll removed or flagged; start after the camera slide; animations show the whole system and true positions, kick-out closed, interior corner per the 06 footage; B-roll > animation where it doesn't show the line | 3, 9, 12, 17, 21, 23 |
+| 2026-11-30 | (process, Matt) | Slack Mikey Sondermann the new or changed rules after every rule update, with a markdown file of them in `03 Skill\Rule updates` | 40 |
 
 ## Old rule numbers
 Files written before 2026-11-30 (Feedback rounds, delivery notes, older plan scripts) cite the old numbers. Old > new:
