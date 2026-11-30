@@ -26,10 +26,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+from encoder import h264  # NVIDIA NVENC when present, else CPU x264
+
 ROOT = Path(__file__).resolve().parent.parent
 TMP = ROOT / "_cache" / "assemble"
 FPS = 30
-ENC = ["-c:v", "h264_nvenc", "-preset", "p5", "-rc", "vbr", "-cq", "20", "-b:v", "0", "-pix_fmt", "yuv420p",
+ENC = [*h264("p5", 20, vbr=True), "-pix_fmt", "yuv420p",
        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
 
 
@@ -71,7 +73,7 @@ def stabilized(src, tin, dur):
                         f"vidstabdetect=shakiness=7:accuracy=15:result={trf}", "-f", "null", "-"], check=True, cwd=sd)
         subprocess.run(["ffmpeg", "-y", "-v", "error", *win, "-vf",
                         f"vidstabtransform=input={trf}:smoothing=24:optzoom=1:zoomspeed=0.25:interpol=bicubic,unsharp=5:5:0.5",
-                        "-an", "-c:v", "h264_nvenc", "-preset", "p6", "-cq", "17", "-b:v", "0", str(out)], check=True, cwd=sd)
+                        "-an", *h264("p6", 17), str(out)], check=True, cwd=sd)
     return str(out), 0.0
 
 

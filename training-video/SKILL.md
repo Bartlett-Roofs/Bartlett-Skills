@@ -1,6 +1,7 @@
 ---
 name: bartlett-training-video
 description: Edit Bartlett Roofing training videos end to end - every course is TWO videos, a Sales cut (What/Why/How, from the Sales script) and a Production cut (What/Why/Install, from the Production script). Used by several editors - first ask where this course's scripts, VO and footage are, grab those files, then pre-check both scripts against the VO takes, cut clean VO for each, plan shots sentence by sentence, build 3D roof animations, title cards, section banners, spoken-word captions, ducked music and the outro, run the quality checks, then deliver v1 of both and revise (every instruction the editor gives becomes a permanent rule in this skill) until they confirm; finals go to "01 Finished Videos" and to the course's Sales and Production folders on Drive. Use whenever someone names a training course/section to edit ("make the training video for Drip Edge", "edit 04 Valleys"), sends notes on a training-video version, or says a version is approved.
+argument-hint: "[course, e.g. 03 Underlayment] [Sales | Production | both] [notes or 'approved']"
 ---
 
 # Bartlett training video
@@ -46,7 +47,10 @@ the Sales/Production split (rule 2) - they still have to be redone as two videos
     command, and that the Python tools are a ~2 GB download) and ask **"Install these now?"** - and wait. Only on a
     clear yes run it again with `-Install` (in the background - it can take 10-20 min), then re-run the check and say
     what was installed. If they say no, stop and tell them the kit can't run until those are installed (`SETUP.md`
-    has the manual steps). NOTE lines (shared drive, GPU) are never installed by Claude - tell the editor what to do
+    has the manual steps). No NVIDIA graphics card is fine - the tools switch to the CPU on their own (`encoder.py`,
+    `requirements-cpu.txt`); never tell the editor their card "doesn't work". If the editor can't see the kit's files,
+    check they extracted the zip (not browsing inside it) and opened Claude's Code tab in the kit folder - the kit's
+    `Start Here.bat` walks them through it. NOTE lines (shared drive) are never installed by Claude - tell the editor what to do
     (Google Drive for Desktop is theirs to install and sign in to). Windows may show its own install/admin prompts -
     the editor clicks those, never Claude.
 000. **First-time guide** (rule 38). If the check also prints `FIRST TIME`, once it's READY show the editor the kit's
@@ -172,6 +176,26 @@ the Sales/Production split (rule 2) - they still have to be redone as two videos
       footage - and anything taken from outside the editor's locations - in the delivery note.
 18. **Deliver vN of both** together (SendUserFile, clearly labelled Sales / Production, short what-changed list) and
     **wait for the editor**. Notes can be for one video or both - apply a note to both unless they say otherwise.
+18a. **Put both into the Bartlett Plan Editor** (every version, every round - Matt 2026-11-30: "when i use the
+    training video skill this is how i want it to come out"). The editor is the artifact whose link is the first
+    line of `03 Skill\plan-editor\EDITOR LINK.txt` (team editor: https://claude.ai/artifact/P26xRuijtuNKihYpZpzESL):
+    it opens the newest video by itself with every piece on its own track (V1 A-roll, V2 B-roll, V3 titles/banners,
+    V4 captions, A1 VO, A2 music) for small hand fixes. The person never uploads anything - Claude loads it.
+    **No access to that link** (the upload in step 2 is refused, or the link won't open - the owner hasn't shared it
+    with this editor as "Can edit"): publish this person's own copy - Artifact publish, file_path =
+    `03 Skill\plan-editor\index.html`, files {"app.js": `03 Skill\plan-editor\app.js`}, capabilities
+    {"db": {}, "assets": {}}, icon "video" - write the new link on the first line of `EDITOR LINK.txt`, and use it.
+    Never hand-edit those two files; a change to the editor is made there and republished to the link. Per video:
+    1. `editor_project.py "<...>\<Video>\01 Plan\edit.json"` > `<Video>\10 Editor Project\vN\` (full-quality clip
+       files in `media\`, light preview packs in `web\`, `project.json`; a few minutes).
+    2. `editor_publish.py stage "<...>\10 Editor Project\vN" "<this session's folder>\editor-upload"` > prints the
+       pack files (about 10). Upload them in ONE Artifact call: action publish, url = the editor, asset: true,
+       file_paths = that list.
+    3. Write each uploaded file's name and asset id ("V2_1.mp4 <id>", one per line) from the upload result into a
+       text file, then `editor_publish.py doc "<...>\10 Editor Project\vN" "<...>\editor-upload" <that file>` >
+       prints doc_id + file_path. ArtifactData: action set, url = the editor, collection "projects", doc_id, file_path.
+    4. In the delivery message give the editor link and say: "make any small fixes there, press Export, then tell me
+       'exported'". Open it with the Artifact tool (action open).
 
 ### E. Revision loop (every round, no exceptions)
 18b. **Where the notes are.** Besides chat, every video has a notes doc on Drive, in its delivery folder
@@ -203,6 +227,30 @@ the Sales/Production split (rule 2) - they still have to be redone as two videos
     Verify each shows up on Drive online (search_files with that folder's parentId; a ~300 MB upload can take 10-15
     min) - if Drive for Desktop hasn't uploaded it, upload it through drive.google.com in the browser. Tell the editor
     the locations and the edit number.
+
+**Manual fixes in the Bartlett Plan Editor** (step 18a puts every version there):
+- **Rules first.** Claude always does the round itself first: every note becomes a rule or a fix (step 19) and every
+  rule is applied in the render. The editor is for small fixes that are left (move, trim, cut, delete a clip, hide or
+  mute a track, change a clip's volume), never instead of the rules.
+- **Lengthening a shot** (Matt 2026-11-30: "make it so i can lengthen the clip ... remember the source"): every
+  B-roll shot, recap beat and open/close clip carries up to 5 s of its source before and after (`HANDLE` in
+  `editor_project.py`), so the person can drag an edge outward to show more of it. Untouched, the shots are exactly
+  what was rendered (stabilised shots use the same stabilised file; only their extra footage comes from a longer
+  stabilised run). On-camera VO, banners, titles and captions have no extra - they can only be trimmed shorter.
+- **"Exported"** (the person pressed Export in the editor):
+  1. ArtifactData get, url = the editor, collection "edits", doc_id = that video's id (the same id as in
+     "projects"), out_dir = `<...>\10 Editor Project\vN\` > the edit as JSON (`status` "exported").
+  2. `render_project.py "<...>\10 Editor Project\vN" "<...>\<Video>\08 Versions\v(N+1).mp4" --edits <that json>` -
+     full quality, from the clips in `media\` (never the preview packs); about 30 s for a 4-minute video. The
+     full-quality clips exist only on the PC that made the video, so that PC's Claude renders the export; anyone the
+     editor is shared with can make the fixes and press Export.
+  3. Run step 17's checks on the changed spots (`spot_check.py`, flashcheck, loudness), deliver v(N+1) and put it
+     back into the editor (step 18a) as the new base. Approval and filing as normal (step 20).
+- **The next render must not undo a hand fix.** Before the next `assemble.py` round, list what the person changed
+  (compare the edit with that version's `project.json`: clips moved, trimmed, deleted, volume, hidden tracks) and put
+  each change into `01 Plan\edit.json` (overlay `at`/`in`/`dur`, removed overlays or labels, music `volume`). If a
+  change can't be written into the plan, say so and don't render over it until the editor decides. If a fix should
+  always be done that way, save it as a rule (step 19.1); otherwise log it as a one-off ("-").
 
 ---
 
@@ -460,6 +508,10 @@ Rule numbers here are the CURRENT numbers (renumbered 2026-11-30 - see *Old rule
 | 2026-11-30 | (skill tidy, Matt) | Several people will use this skill: ask the editor where the scripts / footage / VO are and grab them from there; drive search only as a backup for lines with nothing; "Matt" > "the editor" | step 0, 19, 30, 31 |
 | 2026-11-30 | (kit sharing, Matt) | On the first run Claude installs what the PC needs, but asks permission first (`setup_check.ps1`) | step 00, 37 |
 | 2026-11-30 | (kit sharing, Matt) | Show new editors how to work the system the first time only, or when they ask (`HOW TO USE.md`) | step 000, 19, 38 |
+| 2026-11-30 | (kit test on another PC, Matt) | Buddy's PC: "can't see it in downloads" + "graphics card doesn't work" - make it simpler. Tools now fall back to the CPU without NVIDIA (`encoder.py`, `requirements-cpu.txt`; NVIDIA output unchanged); `Start Here.bat` catches an un-extracted zip and points to the Code tab | step 00 |
+| 2026-11-30 | (Training Editor, Matt) | Manual fixes: Claude applies all the rules first, then offers the editor; hand fixes go into the plan before the next render so it doesn't undo them | step E (Manual fixes) |
+| 2026-11-30 | (Plan Editor, Matt) | Shots in the editor can be lengthened: up to 5 s of extra source footage each side | step E (Lengthening a shot) |
+| 2026-11-30 | (Plan Editor, Matt) | Every version comes out in the Bartlett Plan Editor artifact, each piece on its own track, loaded by Claude (no uploads by the person, no desktop app); "exported" > Claude renders full quality from the edit and files it | step 18a, step E |
 
 ## Old rule numbers
 Files written before 2026-11-30 (Feedback rounds, delivery notes, older plan scripts) cite the old numbers. Old > new:

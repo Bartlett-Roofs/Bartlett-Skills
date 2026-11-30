@@ -1,0 +1,9 @@
+https://claude.ai/artifact/P26xRuijtuNKihYpZpzESL
+
+The Bartlett Plan Editor (small hand fixes to a training video before Export). Claude reads the link on the first line.
+
+- The link above is the team editor. Claude can load videos into it only if its owner shared it with you as an Editor
+  (Share menu > add the person, or the organization, with "Can edit").
+- If Claude can't load into that link (not shared with you, or you can't open it), it publishes your own copy of the
+  editor from index.html + app.js in this folder and writes the new link on the first line of this file.
+- Never edit index.html / app.js by hand; ask Claude, and republish to the link above.

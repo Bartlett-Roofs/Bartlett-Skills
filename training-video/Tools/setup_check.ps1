@@ -19,6 +19,9 @@ $tpl = Join-Path $kit '05 Graphics Templates'
 $skillLink = Join-Path $env:USERPROFILE '.claude\skills\bartlett-training-video'
 $drive = $env:BARTLETT_DRIVE; if (-not $drive) { $drive = 'G:\Shared drives\Training & Development' }
 
+$hasNvidia = [bool](Get-Command nvidia-smi -ErrorAction SilentlyContinue)
+$req = if ($hasNvidia) { '04 Tools\requirements.txt' } else { '04 Tools\requirements-cpu.txt' }
+
 function Update-PathFromRegistry {
     $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 }
@@ -40,9 +43,10 @@ $items = @(
        how = 'winget install OpenJS.NodeJS.LTS';        go = { winget install --id OpenJS.NodeJS.LTS -e --accept-package-agreements --accept-source-agreements } },
     @{ n = 'uv';                t = { Test-Cmd uv };       what = 'installs Python for the tools';
        how = 'winget install astral-sh.uv';             go = { winget install --id astral-sh.uv -e --accept-package-agreements --accept-source-agreements } },
-    @{ n = 'Python tools (.venv)'; t = { Test-PyPackages }; what = 'transcription + checks (~2 GB download)';
-       how = 'uv venv .venv --python 3.12; uv pip install -r "04 Tools\requirements.txt"';
-       go = { Push-Location $kit; if (-not (Test-Path $py)) { uv venv .venv --python 3.12 }; uv pip install --python $py -r '04 Tools\requirements.txt'; Pop-Location } },
+    @{ n = 'Python tools (.venv)'; t = { Test-PyPackages };
+       what = $(if ($hasNvidia) { 'transcription + checks (~2 GB download, NVIDIA version)' } else { 'transcription + checks (~300 MB download, no-NVIDIA version)' });
+       how = "uv venv .venv --python 3.12; uv pip install -r `"$req`"";
+       go = { Push-Location $kit; if (-not (Test-Path $py)) { uv venv .venv --python 3.12 }; uv pip install --python $py -r $req; Pop-Location } },
     @{ n = 'Graphics packages'; t = { Test-Path (Join-Path $tpl 'node_modules\playwright') }; what = 'three.js + Playwright for the templates';
        how = 'npm install (in 05 Graphics Templates)';   go = { Push-Location $tpl; npm install; Pop-Location } },
     @{ n = 'Chromium for rendering'; t = { Test-Chromium }; what = 'headless browser the templates render in';
@@ -73,8 +77,8 @@ foreach ($i in $items) {
 # Information only - never installed automatically
 if (Test-Path $drive) { Write-Output "OK       Shared drive: $drive" }
 else { Write-Output "NOTE     Shared drive not found at '$drive'. Install Google Drive for Desktop and add the Training & Development shared drive; if it uses another letter run:  setx BARTLETT_DRIVE `"<letter>:\Shared drives\Training & Development`"" }
-if (Test-Cmd nvidia-smi) { Write-Output 'OK       NVIDIA GPU (fast transcription)' }
-else { Write-Output 'NOTE     No NVIDIA GPU found - transcription will run on the CPU (slow, but works).' }
+if ($hasNvidia) { Write-Output 'OK       NVIDIA graphics card - fast transcription and rendering' }
+else { Write-Output 'OK       No NVIDIA graphics card - that is fine: transcription and rendering use the CPU instead (slower, same result). Nothing to fix.' }
 Write-Output ''
 if ($missing -eq 0) { Write-Output 'READY - everything is installed.' } else { Write-Output "NOT READY - $missing item(s) missing." }
 if (-not (Test-Path $welcomeMark)) { Write-Output 'FIRST TIME - this person has not seen the guide yet: show them "HOW TO USE.md" (once setup is READY), then run this script with -Welcomed.' }
