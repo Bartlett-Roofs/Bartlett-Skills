@@ -1,9 +1,11 @@
 ---
 name: bartlett-training-editor
-description: Opens the Bartlett Training Editor, a full video editor that runs in a Claude artifact, so a person can fix a training video by hand (trim, cut, swap a clip, titles, captions, colour, volume) and export an MP4. Use when someone asks for the editor, wants to edit or fix a video manually, or when a note is faster to do by hand than to describe.
+description: Opens the dashboard's general video editor as a Claude artifact. Use ONLY when someone asks for the "Bartlett Training Editor" or the dashboard editor by name. For fixes to a training video, do not use this; the training-video skill uses the Bartlett Plan Editor instead.
 ---
 
 # Bartlett Training Editor
+
+> **For training videos, use the Bartlett Plan Editor instead** (`training-video/SKILL.md`, step 18a). It loads the project with every piece on its own track and renders at full quality. This editor is the dashboard's general editor: it opens a finished video as one clip and is not part of the training process.
 
 A video editor that runs inside a Claude artifact. It is the same editor as the Bartlett Media Dashboard, packaged to run in the browser. Nothing is installed. Video files stay on the person's computer and are never uploaded.
 

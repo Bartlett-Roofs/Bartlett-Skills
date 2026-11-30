@@ -22,8 +22,12 @@ The shared skills for Bartlett Roofing's media work. One copy for everyone: Matt
 | Folder | What it is |
 |---|---|
 | `training-video/` | Matt's training-video skill: process, rules and rule log (`SKILL.md`), tools, graphics templates, assets, course plans |
-| `training-editor/` | The Bartlett Training Editor: its skill file and the built editor (`editor/`, publish unchanged) |
+| `training-video/plan-editor/` | The **Bartlett Plan Editor**: the editor the training process uses for small hand fixes (SKILL.md step 18a). Never hand-edit its two files |
+| `training-editor/` | The dashboard's general video editor packaged for an artifact. Not part of the training process; use it only when someone asks for it by name |
 | `.claude/skills/` | Short pointers so Claude Code loads the skills above by name |
+
+## Manual fixes to a training video
+Use the **Bartlett Plan Editor**, exactly as `training-video/SKILL.md` step 18a describes: Claude loads each version into it, the person makes small fixes and presses Export, then says "exported" and Claude renders the next version. Do not send people to `training-editor/` for training videos.
 
 ## Running the training tools
 The tools were written on a Windows PC with an NVIDIA card. On another machine: use the standard encoder (`libx264`) in place of `h264_nvenc`, and map the Windows file locations to where the footage is on this machine. Do this in a working copy or through settings; do not change what the tools do. Speech-to-text needs its model downloaded; if that is blocked, use the existing transcripts.

@@ -8,4 +8,4 @@ description: Make or revise a Bartlett Roofing training video (a Sales cut and a
 Beside it in `training-video/`: `Tools/` (the editing tools), `Graphics Templates/`, `Assets/` (brand colours, B-roll catalogue), `Courses/` (each course's plan files), and `READ ME FIRST.md`, `HOW TO USE.md`, `SETUP.md`.
 
 Follow the working rules in this repository's `CLAUDE.md` (your own branch, rules as proposals, never touch footage).
-For a small manual fix, use the `bartlett-training-editor` skill.
+Small manual fixes go through the Bartlett Plan Editor, as step 18a of `training-video/SKILL.md` describes (`training-video/plan-editor/`). Do not use the `bartlett-training-editor` skill for training videos.
