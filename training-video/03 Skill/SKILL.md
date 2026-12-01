@@ -483,7 +483,7 @@ the Sales/Production split (rule 2) - they still have to be redone as two videos
     and give them the text to send. ("add a new rule to slack micheal sondermann the new rules from each update to the
     training skill" - Matt 2026-11-30)
 
-**Proposed rules - NOT in force yet.** Rules 41-45 below are proposals from Spencer. Do not apply a PROPOSED rule
+**Proposed rules - NOT in force yet.** Rules 41-46 below are proposals from Spencer. Do not apply a PROPOSED rule
 until Matt or Michael accepts it (the word PROPOSED is removed and its Rule log line updated). Where a proposal
 disagrees with an existing rule, the existing rule wins until then.
 
@@ -532,6 +532,19 @@ disagrees with an existing rule, the existing rule wins until then.
     <Topic> AI edit v<E>.mp4" (as 07 did). Tell the editor where they are. On approval nothing is copied again - just
     log it. ("you should def have a rule to upload them into the appropriate 03 video production folder when youre
     done" - Spencer)
+
+46. PROPOSED (Spencer 2026-12-01) - **One shared B-roll index for everyone; fetch clips only when used, delete
+    after.** The shot index of rule 19 (06 Assets/broll_library: index.json, desc/<id>.json, sheets/<id>.jpg) lives in
+    the shared repo, not on one person's computer, so every editor's Claude searches what has already been looked at
+    instead of looking at it again. Record each clip by its path RELATIVE to the shared drive (Training &
+    Development), never a G:\ or ~/Library/... path, so it works on Windows and Mac. Before indexing anything, take
+    the team's existing index (Matt's, built on his PC in Nov 2026); only index clips it does not cover, and add every
+    new description so the next person gets it. Search the whole drive by content this way; don't download the drive.
+    Copy to the course's 00 Shared only the clips a video actually uses (streamed from Drive), and when the editor
+    approves the course, delete those local copies and the course's other working media (renders stay on Drive per
+    rules 32/45); if a later version needs a clip again, copy it again. Never delete or move anything on the shared
+    drive itself. ("I want you looking through all videos searching for relevant b-roll ... only download the specific
+    video to use it, then delete it once its used" - Spencer)
 
 **Social cuts (vertical, non-training)**
 36. Social videos already edited (1080x1920) get the `social-vertical` overlay: a name lower third for the
@@ -615,6 +628,7 @@ Rule numbers here are the CURRENT numbers (renumbered 2026-11-30 - see *Old rule
 | 2026-11-30 | 10 Accessory Detailing (Spencer) | PROPOSED - Right roofing part in the right place: search by the footage labels, write a placement spec for every animation and put it in the v1 note | 43 (proposed) |
 | 2026-11-30 | 10 Accessory Detailing (Spencer) | PROPOSED - Don't ask if the files are in the usual place: look first, ask only for what is missing; no music library = v1 without music | 44 (proposed) |
 | 2026-12-01 | 10 Accessory Detailing (Spencer) | PROPOSED - Every version is copied to its Drive delivery folder when it is made, not only at approval | 45 (proposed) |
+| 2026-12-01 | 10 Accessory Detailing (Spencer) | PROPOSED - One shared B-roll index in the repo with drive-relative paths; copy only the clips a video uses and delete the local copies when the course is approved | 46 (proposed) |
 
 ## Old rule numbers
 Files written before 2026-11-30 (Feedback rounds, delivery notes, older plan scripts) cite the old numbers. Old > new:

@@ -2,7 +2,7 @@
 
 **Source:** Spencer, working on his Mac (course 10 Accessory Detailing). Sent to Matt and Mikey on Slack.
 **Status:** PROPOSED. Not in force until Matt or Michael accepts them.
-**Numbers:** Spencer sent these as 40-44. Rule 40 was already taken (Matt's Slack rule, 2026-11-30), so in `SKILL.md` they are **41-45**. His own numbers are shown in brackets.
+**Numbers:** Spencer sent these as 40-45. Rule 40 was already taken (Matt's Slack rule, 2026-11-30), so in `SKILL.md` they are **41-46**. His own numbers are shown in brackets.
 
 ---
 
@@ -24,11 +24,17 @@ When the editor names a course, check the Usual locations yourself (footage fold
 ### Rule 45 (sent as 44) - Every version goes in its Drive delivery folder as soon as it's made, not just at approval
 When you deliver a version (v1, v2, ...), also copy each video into ITS folder: Training & Development > 03 Video Production > Roofing > "Roofing - Sales - <NN Name>" / "Roofing - Production - <NN Name>", named "<folder title> AI edit v<E>.mp4" - same name and numbering as rule 32 (highest number + 1; never overwrite or delete an earlier one). A course split into two or more videos per cut adds the topic: "<folder title> - <Topic> AI edit v<E>.mp4" (as 07 did). Tell the editor where they are. On approval nothing is copied again - just log it. *("you should def have a rule to upload them into the appropriate 03 video production folder when youre done" - Spencer)*
 
+### Rule 46 (sent as 45) - One shared B-roll index for everyone; fetch clips only when used, delete after
+The shot index of rule 19 (06 Assets/broll_library: index.json, desc/<id>.json, sheets/<id>.jpg) lives in the shared repo, not on one person's computer, so every editor's Claude searches what has already been looked at instead of looking at it again. Record each clip by its path RELATIVE to the shared drive (Training & Development), never a G:\ or ~/Library/... path, so it works on Windows and Mac. Before indexing anything, take the team's existing index (Matt's, built on his PC in Nov 2026); only index clips it does not cover, and add every new description so the next person gets it. Search the whole drive by content this way; don't download the drive. Copy to the course's 00 Shared only the clips a video actually uses (streamed from Drive), and when the editor approves the course, delete those local copies and the course's other working media (renders stay on Drive per rules 32/45; Spencer wrote "32/44", his number for rule 45); if a later version needs a clip again, copy it again. Never delete or move anything on the shared drive itself. *("I want you looking through all videos searching for relevant b-roll ... only download the specific video to use it, then delete it once its used" - Spencer)*
+
+**Spencer's ask to Matt that goes with it:** put the B-roll shot index built in November (`06 Assets\broll_library`: `index.json`, `desc\`, `sheets\`) into this repository, with each clip's path stored relative to the Training & Development shared drive. To decide: the `sheets\` are low-res thumbnail strips of footage. The repository's rule is no footage, and it is public, so the text descriptions alone may be the right choice.
+
 ---
 
 ## Where these disagree with rules already in force (for Matt and Michael to decide)
 - **Rule 41 vs rule 39 and the top of the skill.** The skill says it runs on the editor's own Windows PC. Rule 41 adds the Mac. Accepting it means rewording rule 39 and the "Where this runs" paragraph.
 - **Rule 44 vs step 0, rule 30 and rule 31.** Those say to ask the editor where the files are and not to start a course until they have said where its footage is. Rule 44 says to look in the usual locations first and start without asking.
+- **Rule 46 vs the repository's own rules.** It deletes local working media when a course is approved, and it puts the B-roll index (and possibly thumbnail strips of footage) in a public repository whose rule is "no footage". Deleting is limited to local copies; nothing on the shared drive is touched.
 - **Rule 45 vs rule 32 and step 20.** Those save a video to Drive when it is approved. Rule 45 saves every version as it is delivered, which changes what the edit number `<E>` counts (rule 32 counts submitted edits).
 
 ## Notes from course 10 (Accessory Detailing) on Spencer's Mac - FYI, not rules
