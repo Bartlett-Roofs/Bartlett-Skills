@@ -474,6 +474,78 @@ the Sales/Production split (rule 2) - they still have to be redone as two videos
     tab in the kit folder". Share the kit zip only, not the skill on its own. ("why is the skill saying that it is
     working in the cloud when it is not when i share the kit" - Matt 2026-11-30)
 
+40. **Slack every rule update to Mikey Sondermann.** Whenever rules are added or changed in the skill, once that
+    round's rules are saved, DM Mikey Sondermann on Slack the new or changed rules: which course/notes they came from,
+    then each rule's number, short title and plain-words text. Also write them as a markdown file
+    (`03 Skill\Rule updates\<date> Rule update - <source>.md`, each changed rule's full text with the new part marked
+    NEW) and attach it to the DM. No message for one-off notes or for rounds with no rule changes. This standing
+    instruction is the go-ahead - no need to ask before sending. If Slack isn't connected on the PC, tell the editor
+    and give them the text to send. ("add a new rule to slack micheal sondermann the new rules from each update to the
+    training skill" - Matt 2026-11-30)
+
+**Proposed rules - NOT in force yet.** Rules 41-46 below are proposals from Spencer. Do not apply a PROPOSED rule
+until Matt or Michael accepts it (the word PROPOSED is removed and its Rule log line updated). Where a proposal
+disagrees with an existing rule, the existing rule wins until then.
+
+41. PROPOSED (Spencer 2026-11-30) - **Windows or Mac: work out which, then use that machine's commands.** Check the
+    platform first (win32 = Windows, darwin = Mac). Never say "the cloud" on either - both are the editor's own
+    computer.
+    - Windows (Matt's set-up): everything as written in this file - setup_check.ps1, .venv\Scripts\python.exe,
+      G:\Shared drives\Training & Development, D:\00_Footage when it exists.
+    - Mac: the kit is the repo copy ~/Documents/Bartlett-Skills/training-video (local shortcuts with the old folder
+      names make every command work as written, with / for \). Python = .venv/bin/python. The shared drive =
+      $BARTLETT_DRIVE (~/Library/CloudStorage/GoogleDrive-<email>/Shared drives/Training & Development). No
+      D:\00_Footage. Encoder = libx264 (CPU), picked automatically.
+    - Mac setup check (setup_check.ps1 is Windows-only): ffmpeg + ffprobe, node + npm, uv, .venv/bin/python -c "import
+      onnx_asr, cv2, PIL, numpy", Graphics Templates/node_modules/playwright, Playwright Chromium, the skills in
+      ~/.claude/skills, and $BARTLETT_DRIVE reachable. On an older macOS take Node from nodejs.org and uv from PyPI
+      (Homebrew compiles for hours). Still ask before installing anything (rule 37). Google Drive files stream on a
+      Mac: ask the editor to set the course's footage folder to "Available offline" first.
+42. PROPOSED (Spencer 2026-11-30) - **Reading the scripts and notes docs when the Drive connector can't.** The Drive
+    connector does not always see the delivery folders. Then: the delivery folder on the shared drive holds a .gdoc
+    file per doc - it is JSON with the doc_id; open https://docs.google.com/document/d/<doc_id>/mobilebasic in the
+    editor's own browser (Claude in Chrome) and read the page text - copy it verbatim into the script JSON. The plain
+    view has no comments: for the AI Edit Notes docs open the normal doc page and read the comments there too. Only if
+    both fail, ask the editor to paste the text.
+43. PROPOSED (Spencer 2026-11-30) - **Right roofing part, right place - use the labels, show the placement first.**
+    The footage folders and files are labelled by course, component and step - search by those labels first, then
+    confirm on the frame that it shows that exact part, in the exact spot the line names (eave vs rake, head vs side
+    vs apron, under vs over the underlayment, which course). For every animation, write a one-line placement spec in
+    the plan before building it - each piece, where it sits, what laps over what, taken from the script and the
+    manufacturer's install instructions (rule 21) - and put those lines in the v1 delivery note, so the editor can
+    catch a wrong position before the full notes round. If the script and the instructions disagree, ask (rule 9).
+    ("the specific roofing things needed to be in certain spots to show a better visual" - Spencer)
+44. PROPOSED (Spencer 2026-11-30) - **Don't ask "is it in the usual place?" - look first.** When the editor names a
+    course, check the Usual locations yourself (footage folder in 02 Video Editing by course number, both scripts and
+    the AI Edit Notes docs in the two delivery folders, VO takes / Vids files in the footage folder). If they're
+    there, say in one line what you found and start - no question. Ask only for what is missing or unclear (no script,
+    no VO for a line, two candidate folders), or when the editor has said the files are somewhere else. Music: use one
+    the editor gave, else a track from the library that isn't in _music_log.md; if there is no music library at all,
+    make v1 without music and say so in the delivery note - don't wait on it. The editor naming the course IS the
+    go-ahead for the usual locations. ("why is claude asking me if its in the usual place?... you put it there" -
+    Spencer)
+45. PROPOSED (Spencer 2026-12-01) - **Every version goes in its Drive delivery folder as soon as it's made, not just
+    at approval.** When you deliver a version (v1, v2, ...), also copy each video into ITS folder: Training &
+    Development > 03 Video Production > Roofing > "Roofing - Sales - <NN Name>" / "Roofing - Production - <NN Name>",
+    named "<folder title> AI edit v<E>.mp4" - same name and numbering as rule 32 (highest number + 1; never overwrite
+    or delete an earlier one). A course split into two or more videos per cut adds the topic: "<folder title> -
+    <Topic> AI edit v<E>.mp4" (as 07 did). Tell the editor where they are. On approval nothing is copied again - just
+    log it. ("you should def have a rule to upload them into the appropriate 03 video production folder when youre
+    done" - Spencer)
+
+46. PROPOSED (Spencer 2026-12-01) - **One shared B-roll index for everyone; fetch clips only when used, delete
+    after.** The shot index of rule 19 (06 Assets/broll_library: index.json, desc/<id>.json, sheets/<id>.jpg) lives in
+    the shared repo, not on one person's computer, so every editor's Claude searches what has already been looked at
+    instead of looking at it again. Record each clip by its path RELATIVE to the shared drive (Training &
+    Development), never a G:\ or ~/Library/... path, so it works on Windows and Mac. Before indexing anything, take
+    the team's existing index (Matt's, built on his PC in Nov 2026); only index clips it does not cover, and add every
+    new description so the next person gets it. Search the whole drive by content this way; don't download the drive.
+    Copy to the course's 00 Shared only the clips a video actually uses (streamed from Drive), and when the editor
+    approves the course, delete those local copies and the course's other working media (renders stay on Drive per
+    rules 32/45); if a later version needs a clip again, copy it again. Never delete or move anything on the shared
+    drive itself. ("I want you looking through all videos searching for relevant b-roll ... only download the specific
+    video to use it, then delete it once its used" - Spencer)
+
 **Social cuts (vertical, non-training)**
 36. Social videos already edited (1080x1920) get the `social-vertical` overlay: a name lower third for the
     presenter (training-banner look), the same karaoke captions as training videos, and Bartlett-teal state shapes at
@@ -550,6 +622,13 @@ Rule numbers here are the CURRENT numbers (renumbered 2026-11-30 - see *Old rule
 | 2026-11-30 | (Plan Editor, Matt) | Every version comes out in the Bartlett Plan Editor artifact, each piece on its own track, loaded by Claude (no uploads by the person, no desktop app); "exported" > Claude renders full quality from the edit and files it | step 18a, step E |
 | 2026-11-30 | (kit shared to another PC, Matt) | Skill told a teammate it was "in the cloud" when it was local: Windows = local, find the kit from the open folder / skill location (no hard-coded Matt path), share the kit zip only | top of skill, 39 |
 | 2026-11-30 | 07 Chimney Production notes (edit v1) | Split into 2 videos, Chimney + Counter Flashing (Sales too, Matt); 12 in > 5 in = label + cut the spoken words; close tab seam; wrong/old B-roll removed or flagged; start after the camera slide; animations show the whole system and true positions, kick-out closed, interior corner per the 06 footage; B-roll > animation where it doesn't show the line | 3, 9, 12, 17, 21, 23 |
+| 2026-11-30 | (process, Matt) | Slack Mikey Sondermann the new or changed rules after every rule update, with a markdown file of them in `03 Skill\Rule updates` | 40 |
+| 2026-11-30 | (Mac set-up, Spencer) | PROPOSED - Windows or Mac: work out which and use that machine's commands; Mac paths, setup check and encoder | 41 (proposed) |
+| 2026-11-30 | (Mac set-up, Spencer) | PROPOSED - Read the scripts and notes docs through the .gdoc file and the browser when the Drive connector can't see them | 42 (proposed) |
+| 2026-11-30 | 10 Accessory Detailing (Spencer) | PROPOSED - Right roofing part in the right place: search by the footage labels, write a placement spec for every animation and put it in the v1 note | 43 (proposed) |
+| 2026-11-30 | 10 Accessory Detailing (Spencer) | PROPOSED - Don't ask if the files are in the usual place: look first, ask only for what is missing; no music library = v1 without music | 44 (proposed) |
+| 2026-12-01 | 10 Accessory Detailing (Spencer) | PROPOSED - Every version is copied to its Drive delivery folder when it is made, not only at approval | 45 (proposed) |
+| 2026-12-01 | 10 Accessory Detailing (Spencer) | PROPOSED - One shared B-roll index in the repo with drive-relative paths; copy only the clips a video uses and delete the local copies when the course is approved | 46 (proposed) |
 
 ## Old rule numbers
 Files written before 2026-11-30 (Feedback rounds, delivery notes, older plan scripts) cite the old numbers. Old > new:
